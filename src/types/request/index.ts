@@ -1,0 +1,78 @@
+import type { UserRole } from '../enums';
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface CreateClientRequest {
+  nome: string;
+  email: string;
+  telefone?: string;
+  empresa?: string;
+  documento?: string;
+  observacoes?: string;
+}
+
+export type UpdateClientRequest = Partial<CreateClientRequest>;
+
+export interface CreateEmployeeRequest {
+  nome: string;
+  email: string;
+  telefone?: string;
+  cargo?: string;
+  tipoContratacao: import('../enums').TipoContratacao;
+  salarioBase?: number;
+  ativo?: boolean;
+}
+
+export type UpdateEmployeeRequest = Partial<CreateEmployeeRequest>;
+
+export interface CreateBudgetRequest {
+  clienteId: number;
+  titulo: string;
+  descricao?: string;
+  valor: number;
+  status?: import('../enums').BudgetStatus;
+  dataValidade?: string;
+}
+
+export type UpdateBudgetRequest = Partial<CreateBudgetRequest>;
+
+export interface CreateProjectRequest {
+  clienteId: number;
+  budgetId?: number;
+  titulo: string;
+  descricao?: string;
+  valorTotal: number;
+  status?: import('../enums').ProjectStatus;
+  dataInicio?: string;
+  dataFimPrevista?: string;
+}
+
+export type UpdateProjectRequest = Partial<CreateProjectRequest>;
+
+export interface CreateCashFlowRequest {
+  descricao: string;
+  valor: number;
+  tipo: import('../enums').CashFlowType;
+  status?: import('../enums').CashFlowStatus;
+  dataCompetencia: string;
+  dataPagamento?: string;
+  categoria?: string;
+  projectId?: number;
+  clientId?: number;
+  employeeId?: number;
+}
+
+export type UpdateCashFlowRequest = Partial<CreateCashFlowRequest>;
+
+export interface AuthUser {
+  id: number;
+  nome: string;
+  email: string;
+  role: UserRole;
+  tenantId: number;
+  tenantNome: string;
+  tenantSlug: string;
+}
