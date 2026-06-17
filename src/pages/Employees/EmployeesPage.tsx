@@ -1,0 +1,159 @@
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import { Button, Dialog, DialogTitle, IconButton, Stack } from '@mui/material';
+import type { GridColDef } from '@mui/x-data-grid';
+import { EmployeeForm } from '@components/forms/EmployeeForm';
+import type { EmployeeFormData } from '@components/forms/schemas';
+import { PageHeader } from '@components/common/PageHeader';
+import { StatusChip } from '@components/common/StatusChip';
+import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { VirtualizedTable } from '@components/tables/VirtualizedTable';
+import {
+  createEmployee,
+  deleteEmployee,
+  fetchEmployees,
+  updateEmployee,
+} from '@store/slices/employee/employeeThunks';
+import { showNotification } from '@store/slices/notification/notificationSlice';
+import { useAppDispatch, useAppSelector } from '@store/hooks';
+import type { EmployeeResponse } from '@app-types/response';
+import { tipoContratacaoLabels } from '@utils/statusLabels';
+import { formatCurrency } from '@utils/index';
+import { useEffect, useState } from 'react';
+
+export function EmployeesPage() {
+  const dispatch = useAppDispatch();
+  const { items, loading, saving } = useAppSelector((state) => state.employee);
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [selected, setSelected] = useState<EmployeeResponse | null>(null);
+
+  useEffect(() => {
+    void dispatch(fetchEmployees());
+  }, [dispatch]);
+
+  const columns: GridColDef<EmployeeResponse>[] = [
+    { field: 'nome', headerName: 'Nome', flex: 1, minWidth: 160 },
+    { field: 'email', headerName: 'E-mail', flex: 1, minWidth: 180 },
+    { field: 'cargo', headerName: 'Cargo', width: 140 },
+    {
+      field: 'tipoContratacao',
+      headerName: 'Contratação',
+      width: 130,
+      renderCell: ({ value }) => (
+        <StatusChip label={tipoContratacaoLabels[value as string] ?? String(value)} />
+      ),
+    },
+    {
+      field: 'salarioBase',
+      headerName: 'Salário base',
+      width: 140,
+      valueFormatter: (value) => (value != null ? formatCurrency(value as number) : '—'),
+    },
+    {
+      field: 'ativo',
+      headerName: 'Status',
+      width: 100,
+      renderCell: ({ value }) => (
+        <StatusChip label={value ? 'Ativo' : 'Inativo'} status={value ? 'PAGO' : 'CANCELADO'} />
+      ),
+    },
+    {
+      field: 'actions',
+      headerName: 'Ações',
+      width: 100,
+      sortable: false,
+      filterable: false,
+      renderCell: ({ row }) => (
+        <Stack direction="row" spacing={0.5}>
+          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            color="error"
+            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+      ),
+    },
+  ];
+
+  const handleSubmit = async (data: EmployeeFormData) => {
+    const payload = {
+      ...data,
+      salarioBase: Number.isNaN(data.salarioBase) ? undefined : data.salarioBase,
+    };
+    const result = selected
+      ? await dispatch(updateEmployee({ id: selected.id, data: payload }))
+      : await dispatch(createEmployee(payload));
+
+    if (createEmployee.fulfilled.match(result) || updateEmployee.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Funcionário salvo com sucesso', severity: 'success' }));
+      setFormOpen(false);
+      setSelected(null);
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selected) return;
+    const result = await dispatch(deleteEmployee(selected.id));
+    if (deleteEmployee.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Funcionário excluído', severity: 'success' }));
+      setDeleteOpen(false);
+      setSelected(null);
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Funcionários"
+        subtitle="Gerencie sua equipe e custos"
+        actionButton={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => { setSelected(null); setFormOpen(true); }}
+          >
+            Novo funcionário
+          </Button>
+        }
+      />
+
+      <VirtualizedTable
+        rows={items}
+        columns={columns}
+        loading={loading}
+        emptyTitle="Nenhum funcionário"
+        emptyDescription="Cadastre membros da equipe para vincular ao fluxo de caixa."
+      />
+
+      <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle>{selected ? 'Editar funcionário' : 'Novo funcionário'}</DialogTitle>
+        <EmployeeForm
+          defaultValues={selected ?? undefined}
+          loading={saving}
+          onSubmit={handleSubmit}
+          onCancel={() => setFormOpen(false)}
+        />
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title="Excluir funcionário"
+        message={`Deseja excluir "${selected?.nome}"?`}
+        loading={saving}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteOpen(false)}
+      />
+    </>
+  );
+}

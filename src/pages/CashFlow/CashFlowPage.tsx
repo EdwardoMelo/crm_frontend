@@ -1,0 +1,286 @@
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import {
+  Button,
+  Dialog,
+  DialogTitle,
+  FormControl,
+  Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+} from '@mui/material';
+import type { GridColDef } from '@mui/x-data-grid';
+import { CashFlowForm } from '@components/forms/CashFlowForm';
+import type { CashFlowFormData } from '@components/forms/schemas';
+import { MoneyCard } from '@components/cards/MoneyCard';
+import { PageHeader } from '@components/common/PageHeader';
+import { StatusChip } from '@components/common/StatusChip';
+import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { VirtualizedTable } from '@components/tables/VirtualizedTable';
+import {
+  createCashFlow,
+  deleteCashFlow,
+  fetchCashFlows,
+  updateCashFlow,
+} from '@store/slices/cashflow/cashFlowThunks';
+import { fetchClients } from '@store/slices/client/clientThunks';
+import { fetchEmployees } from '@store/slices/employee/employeeThunks';
+import { fetchProjects } from '@store/slices/project/projectThunks';
+import { showNotification } from '@store/slices/notification/notificationSlice';
+import { useAppDispatch, useAppSelector } from '@store/hooks';
+import type { CashFlowResponse } from '@app-types/response';
+import type { CashFlowStatus, CashFlowType } from '@app-types/enums';
+import { cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
+import { formatCurrency, formatDate } from '@utils/index';
+import { useEffect, useMemo, useState } from 'react';
+
+export function CashFlowPage() {
+  const dispatch = useAppDispatch();
+  const { items, loading, saving } = useAppSelector((state) => state.cashflow);
+  const { items: clients } = useAppSelector((state) => state.client);
+  const { items: projects } = useAppSelector((state) => state.project);
+  const { items: employees } = useAppSelector((state) => state.employee);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [selected, setSelected] = useState<CashFlowResponse | null>(null);
+  const [tipoFilter, setTipoFilter] = useState<CashFlowType | 'ALL'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<CashFlowStatus | 'ALL'>('ALL');
+  const [periodStart, setPeriodStart] = useState('');
+  const [periodEnd, setPeriodEnd] = useState('');
+
+  useEffect(() => {
+    void dispatch(fetchCashFlows());
+    void dispatch(fetchClients());
+    void dispatch(fetchProjects());
+    void dispatch(fetchEmployees());
+  }, [dispatch]);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      if (tipoFilter !== 'ALL' && item.tipo !== tipoFilter) return false;
+      if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+      if (periodStart && item.dataCompetencia < periodStart) return false;
+      if (periodEnd && item.dataCompetencia > periodEnd) return false;
+      return true;
+    });
+  }, [items, tipoFilter, statusFilter, periodStart, periodEnd]);
+
+  const { saldoAtual, saldoPrevisto } = useMemo(() => {
+    let atual = 0;
+    let previsto = 0;
+    filteredItems.forEach((item) => {
+      const sign = item.tipo === 'ENTRADA' ? 1 : -1;
+      const value = item.valor * sign;
+      if (item.status === 'PAGO') atual += value;
+      if (item.status !== 'CANCELADO') previsto += value;
+    });
+    return { saldoAtual: atual, saldoPrevisto: previsto };
+  }, [filteredItems]);
+
+  const columns: GridColDef<CashFlowResponse>[] = [
+    { field: 'descricao', headerName: 'Descrição', flex: 1, minWidth: 180 },
+    {
+      field: 'valor',
+      headerName: 'Valor',
+      width: 130,
+      valueFormatter: (value) => formatCurrency(value as number),
+    },
+    {
+      field: 'tipo',
+      headerName: 'Tipo',
+      width: 110,
+      renderCell: ({ value }) => (
+        <StatusChip label={cashFlowTypeLabels[value as keyof typeof cashFlowTypeLabels]} />
+      ),
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      width: 120,
+      renderCell: ({ value }) => (
+        <StatusChip
+          label={cashFlowStatusLabels[value as keyof typeof cashFlowStatusLabels]}
+          status={value as string}
+        />
+      ),
+    },
+    { field: 'categoria', headerName: 'Categoria', width: 130 },
+    {
+      field: 'dataCompetencia',
+      headerName: 'Competência',
+      width: 120,
+      valueFormatter: (value) => formatDate(value as string),
+    },
+    {
+      field: 'actions',
+      headerName: 'Ações',
+      width: 100,
+      sortable: false,
+      filterable: false,
+      renderCell: ({ row }) => (
+        <Stack direction="row" spacing={0.5}>
+          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            color="error"
+            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+      ),
+    },
+  ];
+
+  const handleSubmit = async (data: CashFlowFormData) => {
+    const payload = {
+      ...data,
+      projectId: data.projectId ? Number(data.projectId) : undefined,
+      clientId: data.clientId ? Number(data.clientId) : undefined,
+      employeeId: data.employeeId ? Number(data.employeeId) : undefined,
+      dataPagamento: data.dataPagamento || undefined,
+    };
+    const result = selected
+      ? await dispatch(updateCashFlow({ id: selected.id, data: payload }))
+      : await dispatch(createCashFlow(payload));
+
+    if (createCashFlow.fulfilled.match(result) || updateCashFlow.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Movimentação salva', severity: 'success' }));
+      setFormOpen(false);
+      setSelected(null);
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selected) return;
+    const result = await dispatch(deleteCashFlow(selected.id));
+    if (deleteCashFlow.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Movimentação excluída', severity: 'success' }));
+      setDeleteOpen(false);
+      setSelected(null);
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Fluxo de Caixa"
+        subtitle="Controle entradas, saídas e saldos"
+        actionButton={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => { setSelected(null); setFormOpen(true); }}
+          >
+            Nova movimentação
+          </Button>
+        }
+      />
+
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Tipo</InputLabel>
+            <Select
+              label="Tipo"
+              value={tipoFilter}
+              onChange={(e) => setTipoFilter(e.target.value as CashFlowType | 'ALL')}
+            >
+              <MenuItem value="ALL">Todos</MenuItem>
+              <MenuItem value="ENTRADA">Entrada</MenuItem>
+              <MenuItem value="SAIDA">Saída</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Status</InputLabel>
+            <Select
+              label="Status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as CashFlowStatus | 'ALL')}
+            >
+              <MenuItem value="ALL">Todos</MenuItem>
+              <MenuItem value="PENDENTE">Pendente</MenuItem>
+              <MenuItem value="PAGO">Pago</MenuItem>
+              <MenuItem value="CANCELADO">Cancelado</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <TextField
+            label="Período início"
+            type="date"
+            fullWidth
+            size="small"
+            slotProps={{ inputLabel: { shrink: true } }}
+            value={periodStart}
+            onChange={(e) => setPeriodStart(e.target.value)}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <TextField
+            label="Período fim"
+            type="date"
+            fullWidth
+            size="small"
+            slotProps={{ inputLabel: { shrink: true } }}
+            value={periodEnd}
+            onChange={(e) => setPeriodEnd(e.target.value)}
+          />
+        </Grid>
+      </Grid>
+
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <MoneyCard title="Saldo atual (pagos)" value={saldoAtual} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <MoneyCard title="Saldo previsto" value={saldoPrevisto} variant="warning" />
+        </Grid>
+      </Grid>
+
+      <VirtualizedTable
+        rows={filteredItems}
+        columns={columns}
+        loading={loading}
+        emptyTitle="Nenhuma movimentação"
+        emptyDescription="Registre entradas e saídas para acompanhar seu caixa."
+      />
+
+      <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle>{selected ? 'Editar movimentação' : 'Nova movimentação'}</DialogTitle>
+        <CashFlowForm
+          clients={clients}
+          projects={projects}
+          employees={employees}
+          defaultValues={selected ?? undefined}
+          loading={saving}
+          onSubmit={handleSubmit}
+          onCancel={() => setFormOpen(false)}
+        />
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title="Excluir movimentação"
+        message={`Deseja excluir "${selected?.descricao}"?`}
+        loading={saving}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteOpen(false)}
+      />
+    </>
+  );
+}
