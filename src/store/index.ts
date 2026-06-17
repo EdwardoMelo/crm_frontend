@@ -1,0 +1,27 @@
+import { configureStore } from '@reduxjs/toolkit';
+import authReducer from './slices/auth/authSlice';
+import budgetReducer from './slices/budget/budgetSlice';
+import cashFlowReducer from './slices/cashflow/cashFlowSlice';
+import clientReducer from './slices/client/clientSlice';
+import dashboardReducer from './slices/dashboard/dashboardSlice';
+import employeeReducer from './slices/employee/employeeSlice';
+import layoutReducer from './slices/layout/layoutSlice';
+import notificationReducer from './slices/notification/notificationSlice';
+import projectReducer from './slices/project/projectSlice';
+
+export const store = configureStore({
+  reducer: {
+    auth: authReducer,
+    client: clientReducer,
+    employee: employeeReducer,
+    budget: budgetReducer,
+    project: projectReducer,
+    cashflow: cashFlowReducer,
+    dashboard: dashboardReducer,
+    layout: layoutReducer,
+    notification: notificationReducer,
+  },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
