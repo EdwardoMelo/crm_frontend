@@ -2,6 +2,7 @@ import { Card, CardContent, Grid, Skeleton, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
+import { ProjectFilesSection } from '@components/files/ProjectFilesSection';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import { fetchCashFlows } from '@store/slices/cashflow/cashFlowThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
@@ -122,7 +123,9 @@ export function ProjectDetailPage() {
         </Grid>
       </Grid>
 
-      <Typography variant="h6" gutterBottom>
+      <ProjectFilesSection projectId={projectId} />
+
+      <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
         Movimentações financeiras
       </Typography>
       <VirtualizedTable

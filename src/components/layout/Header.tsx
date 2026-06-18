@@ -1,15 +1,16 @@
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
-import { AppBar, Box, IconButton, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
 import { AppBreadcrumbs } from '@components/layout/AppBreadcrumbs';
 import { routeTitles } from '@routes/menuConfig';
 import { logout } from '@store/slices/auth/authThunks';
 import { setMobileDrawerOpen } from '@store/slices/layout/layoutSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export function Header() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAppSelector((state) => state.auth);
 
@@ -35,9 +36,16 @@ export function Header() {
         </Box>
         {user && (
           <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary" noWrap>
-              {user.nome}
-            </Typography>
+            <Button
+              variant="text"
+              size="small"
+              onClick={() => navigate('/perfil')}
+              sx={{ textTransform: 'none', color: 'text.secondary', maxWidth: 200 }}
+            >
+              <Typography variant="body2" noWrap>
+                {user.nome}
+              </Typography>
+            </Button>
           </Box>
         )}
         <IconButton onClick={() => dispatch(logout())} title="Sair">

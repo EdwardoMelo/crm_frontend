@@ -15,6 +15,8 @@ export interface ClientResponse {
   empresa: string | null;
   documento: string | null;
   observacoes: string | null;
+  valorOrcado: number;
+  valorVendido: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -58,6 +60,15 @@ export interface ProjectResponse {
   updatedAt: string;
 }
 
+export interface ProjectFileResponse {
+  id: number;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+  downloadUrl: string;
+}
+
 export interface CashFlowResponse {
   id: number;
   descricao: string;
@@ -90,6 +101,36 @@ export interface AuthResponse {
 }
 
 export type MeResponse = AuthUser;
+
+export type RegimeTributario =
+  | 'SIMPLES_NACIONAL'
+  | 'LUCRO_PRESUMIDO'
+  | 'LUCRO_REAL'
+  | 'MEI';
+
+export interface TenantFiscalInfoResponse {
+  id: number;
+  tenantId: number;
+  razaoSocial: string;
+  nomeFantasia: string | null;
+  cnpj: string;
+  inscricaoEstadual: string | null;
+  inscricaoMunicipal: string | null;
+  regimeTributario: RegimeTributario | null;
+  cnaePrincipal: string | null;
+  emailFiscal: string | null;
+  telefone: string | null;
+  logradouro: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro: string | null;
+  cep: string | null;
+  cidade: string | null;
+  uf: string | null;
+  codigoIbgeMunicipio: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface ApiErrorBody {
   statusCode: number;

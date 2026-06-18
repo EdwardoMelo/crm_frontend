@@ -21,6 +21,8 @@ import { MoneyCard } from '@components/cards/MoneyCard';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
+import { CashFlowDetailContent } from '@components/dialogs/details/CashFlowDetailContent';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import {
   createCashFlow,
@@ -35,6 +37,7 @@ import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { CashFlowResponse } from '@app-types/response';
 import type { CashFlowStatus, CashFlowType } from '@app-types/enums';
+import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
 import { useEffect, useMemo, useState } from 'react';
@@ -47,8 +50,10 @@ export function CashFlowPage() {
   const { items: employees } = useAppSelector((state) => state.employee);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashFlowResponse | null>(null);
+  const [detailItem, setDetailItem] = useState<CashFlowResponse | null>(null);
   const [tipoFilter, setTipoFilter] = useState<CashFlowType | 'ALL'>('ALL');
   const [statusFilter, setStatusFilter] = useState<CashFlowStatus | 'ALL'>('ALL');
   const [periodStart, setPeriodStart] = useState('');
@@ -60,6 +65,10 @@ export function CashFlowPage() {
     void dispatch(fetchProjects());
     void dispatch(fetchEmployees());
   }, [dispatch]);
+
+  const clientMap = useMemo(() => new Map(clients.map((c) => [c.id, c.nome])), [clients]);
+  const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p.titulo])), [projects]);
+  const employeeMap = useMemo(() => new Map(employees.map((e) => [e.id, e.nome])), [employees]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -124,14 +133,14 @@ export function CashFlowPage() {
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
-        <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+        <Stack direction="row" spacing={0.5} className="row-actions-cell">
+          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
             <EditIcon fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
             color="error"
-            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+            onClick={stopRowClick(() => { setSelected(row); setDeleteOpen(true); })}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
@@ -258,7 +267,56 @@ export function CashFlowPage() {
         loading={loading}
         emptyTitle="Nenhuma movimentação"
         emptyDescription="Registre entradas e saídas para acompanhar seu caixa."
+        onRowClick={(params, event) =>
+          openRowDetail(params, event, (row) => {
+            setDetailItem(row);
+            setDetailOpen(true);
+          })
+        }
       />
+
+      <RecordDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        title={detailItem?.descricao ?? ''}
+        subtitle={detailItem ? formatCurrency(detailItem.valor) : undefined}
+        badge={
+          detailItem ? (
+            <StatusChip
+              label={cashFlowStatusLabels[detailItem.status]}
+              status={detailItem.status}
+            />
+          ) : undefined
+        }
+        maxWidth="md"
+        footer={
+          <>
+            <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            <Button
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => {
+                if (detailItem) {
+                  setSelected(detailItem);
+                  setDetailOpen(false);
+                  setFormOpen(true);
+                }
+              }}
+            >
+              Editar
+            </Button>
+          </>
+        }
+      >
+        {detailItem && (
+          <CashFlowDetailContent
+            cashFlow={detailItem}
+            clientName={detailItem.clientId ? clientMap.get(detailItem.clientId) : undefined}
+            projectTitle={detailItem.projectId ? projectMap.get(detailItem.projectId) : undefined}
+            employeeName={detailItem.employeeId ? employeeMap.get(detailItem.employeeId) : undefined}
+          />
+        )}
+      </RecordDetailDialog>
 
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar movimentação' : 'Nova movimentação'}</DialogTitle>

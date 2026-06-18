@@ -72,3 +72,41 @@ export const cashFlowSchema = z.object({
 });
 
 export type CashFlowFormData = z.infer<typeof cashFlowSchema>;
+
+const digitsOnly = (value: string) => value.replace(/\D/g, '');
+
+export const tenantFiscalSchema = z.object({
+  razaoSocial: z.string().min(1, 'Razão social é obrigatória'),
+  nomeFantasia: z.string().optional(),
+  cnpj: z
+    .string()
+    .min(1, 'CNPJ é obrigatório')
+    .refine((v) => digitsOnly(v).length === 14, 'CNPJ deve ter 14 dígitos'),
+  inscricaoEstadual: z.string().optional(),
+  inscricaoMunicipal: z.string().optional(),
+  regimeTributario: z
+    .enum(['SIMPLES_NACIONAL', 'LUCRO_PRESUMIDO', 'LUCRO_REAL', 'MEI', ''])
+    .optional(),
+  cnaePrincipal: z.string().optional(),
+  emailFiscal: z.string().email('E-mail fiscal inválido').optional().or(z.literal('')),
+  telefone: z.string().optional(),
+  logradouro: z.string().optional(),
+  numero: z.string().optional(),
+  complemento: z.string().optional(),
+  bairro: z.string().optional(),
+  cep: z
+    .string()
+    .optional()
+    .refine((v) => !v || digitsOnly(v).length === 8, 'CEP deve ter 8 dígitos'),
+  cidade: z.string().optional(),
+  uf: z
+    .string()
+    .optional()
+    .refine((v) => !v || v.length === 2, 'UF deve ter 2 letras'),
+  codigoIbgeMunicipio: z
+    .string()
+    .optional()
+    .refine((v) => !v || digitsOnly(v).length === 7, 'Código IBGE deve ter 7 dígitos'),
+});
+
+export type TenantFiscalFormData = z.infer<typeof tenantFiscalSchema>;

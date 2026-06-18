@@ -9,6 +9,8 @@ import type { ProjectFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
+import { ProjectDetailContent } from '@components/dialogs/details/ProjectDetailContent';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import { fetchClients } from '@store/slices/client/clientThunks';
 import {
@@ -20,6 +22,7 @@ import {
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { ProjectResponse } from '@app-types/response';
+import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { projectStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
 import { useEffect, useMemo, useState } from 'react';
@@ -31,8 +34,10 @@ export function ProjectsPage() {
   const { items, loading, saving } = useAppSelector((state) => state.project);
   const { items: clients } = useAppSelector((state) => state.client);
   const [formOpen, setFormOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<ProjectResponse | null>(null);
+  const [detailItem, setDetailItem] = useState<ProjectResponse | null>(null);
 
   useEffect(() => {
     void dispatch(fetchProjects());
@@ -83,17 +88,21 @@ export function ProjectsPage() {
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
-        <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={() => navigate(`/projetos/${row.id}`)}>
+        <Stack direction="row" spacing={0.5} className="row-actions-cell">
+          <IconButton
+            size="small"
+            title="Movimentações financeiras"
+            onClick={stopRowClick(() => navigate(`/projetos/${row.id}`))}
+          >
             <VisibilityIcon fontSize="small" />
           </IconButton>
-          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
             <EditIcon fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
             color="error"
-            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+            onClick={stopRowClick(() => { setSelected(row); setDeleteOpen(true); })}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
@@ -156,7 +165,60 @@ export function ProjectsPage() {
         loading={loading}
         emptyTitle="Nenhum projeto"
         emptyDescription="Crie um projeto ou converta um orçamento aprovado."
+        onRowClick={(params, event) =>
+          openRowDetail(params, event, (row) => {
+            setDetailItem(row);
+            setDetailOpen(true);
+          })
+        }
       />
+
+      <RecordDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        title={detailItem?.titulo ?? ''}
+        subtitle={detailItem ? clientMap.get(detailItem.clienteId) : undefined}
+        badge={
+          detailItem ? (
+            <StatusChip
+              label={projectStatusLabels[detailItem.status]}
+              status={detailItem.status}
+            />
+          ) : undefined
+        }
+        maxWidth="md"
+        footer={
+          <>
+            <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            <Button
+              startIcon={<VisibilityIcon />}
+              onClick={() => detailItem && navigate(`/projetos/${detailItem.id}`)}
+            >
+              Movimentações
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => {
+                if (detailItem) {
+                  setSelected(detailItem);
+                  setDetailOpen(false);
+                  setFormOpen(true);
+                }
+              }}
+            >
+              Editar
+            </Button>
+          </>
+        }
+      >
+        {detailItem && (
+          <ProjectDetailContent
+            project={detailItem}
+            clientName={clientMap.get(detailItem.clienteId)}
+          />
+        )}
+      </RecordDetailDialog>
 
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar projeto' : 'Novo projeto'}</DialogTitle>

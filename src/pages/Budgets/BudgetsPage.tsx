@@ -9,6 +9,8 @@ import type { BudgetFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
+import { BudgetDetailContent } from '@components/dialogs/details/BudgetDetailContent';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import {
   convertBudgetToProject,
@@ -21,6 +23,7 @@ import { fetchClients } from '@store/slices/client/clientThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { BudgetResponse } from '@app-types/response';
+import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { budgetStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
 import { useEffect, useMemo, useState } from 'react';
@@ -32,7 +35,9 @@ export function BudgetsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState<BudgetResponse | null>(null);
+  const [detailItem, setDetailItem] = useState<BudgetResponse | null>(null);
 
   useEffect(() => {
     void dispatch(fetchBudgets());
@@ -83,8 +88,8 @@ export function BudgetsPage() {
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
-        <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+        <Stack direction="row" spacing={0.5} className="row-actions-cell">
+          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
             <EditIcon fontSize="small" />
           </IconButton>
           {row.status !== 'CONVERTIDO' && (
@@ -92,7 +97,7 @@ export function BudgetsPage() {
               size="small"
               color="primary"
               title="Converter para projeto"
-              onClick={() => { setSelected(row); setConvertOpen(true); }}
+              onClick={stopRowClick(() => { setSelected(row); setConvertOpen(true); })}
             >
               <SwapHorizIcon fontSize="small" />
             </IconButton>
@@ -100,7 +105,7 @@ export function BudgetsPage() {
           <IconButton
             size="small"
             color="error"
-            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+            onClick={stopRowClick(() => { setSelected(row); setDeleteOpen(true); })}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
@@ -174,7 +179,54 @@ export function BudgetsPage() {
         loading={loading}
         emptyTitle="Nenhum orçamento"
         emptyDescription="Crie seu primeiro orçamento para um cliente."
+        onRowClick={(params, event) =>
+          openRowDetail(params, event, (row) => {
+            setDetailItem(row);
+            setDetailOpen(true);
+          })
+        }
       />
+
+      <RecordDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        title={detailItem?.titulo ?? ''}
+        subtitle={detailItem ? clientMap.get(detailItem.clienteId) : undefined}
+        badge={
+          detailItem ? (
+            <StatusChip
+              label={budgetStatusLabels[detailItem.status]}
+              status={detailItem.status}
+            />
+          ) : undefined
+        }
+        maxWidth="md"
+        footer={
+          <>
+            <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            <Button
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => {
+                if (detailItem) {
+                  setSelected(detailItem);
+                  setDetailOpen(false);
+                  setFormOpen(true);
+                }
+              }}
+            >
+              Editar
+            </Button>
+          </>
+        }
+      >
+        {detailItem && (
+          <BudgetDetailContent
+            budget={detailItem}
+            clientName={clientMap.get(detailItem.clienteId)}
+          />
+        )}
+      </RecordDetailDialog>
 
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar orçamento' : 'Novo orçamento'}</DialogTitle>

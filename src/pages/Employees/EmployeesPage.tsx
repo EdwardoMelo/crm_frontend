@@ -8,6 +8,8 @@ import type { EmployeeFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
+import { EmployeeDetailContent } from '@components/dialogs/details/EmployeeDetailContent';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import {
   createEmployee,
@@ -18,6 +20,7 @@ import {
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { EmployeeResponse } from '@app-types/response';
+import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { tipoContratacaoLabels } from '@utils/statusLabels';
 import { formatCurrency } from '@utils/index';
 import { useEffect, useState } from 'react';
@@ -26,8 +29,10 @@ export function EmployeesPage() {
   const dispatch = useAppDispatch();
   const { items, loading, saving } = useAppSelector((state) => state.employee);
   const [formOpen, setFormOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
+  const [detailItem, setDetailItem] = useState<EmployeeResponse | null>(null);
 
   useEffect(() => {
     void dispatch(fetchEmployees());
@@ -66,14 +71,14 @@ export function EmployeesPage() {
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
-        <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={() => { setSelected(row); setFormOpen(true); }}>
+        <Stack direction="row" spacing={0.5} className="row-actions-cell">
+          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
             <EditIcon fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
             color="error"
-            onClick={() => { setSelected(row); setDeleteOpen(true); }}
+            onClick={stopRowClick(() => { setSelected(row); setDeleteOpen(true); })}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
@@ -134,7 +139,40 @@ export function EmployeesPage() {
         loading={loading}
         emptyTitle="Nenhum funcionário"
         emptyDescription="Cadastre membros da equipe para vincular ao fluxo de caixa."
+        onRowClick={(params, event) =>
+          openRowDetail(params, event, (row) => {
+            setDetailItem(row);
+            setDetailOpen(true);
+          })
+        }
       />
+
+      <RecordDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        title={detailItem?.nome ?? ''}
+        subtitle={detailItem?.cargo ?? detailItem?.email}
+        footer={
+          <>
+            <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            <Button
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => {
+                if (detailItem) {
+                  setSelected(detailItem);
+                  setDetailOpen(false);
+                  setFormOpen(true);
+                }
+              }}
+            >
+              Editar
+            </Button>
+          </>
+        }
+      >
+        {detailItem && <EmployeeDetailContent employee={detailItem} />}
+      </RecordDetailDialog>
 
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar funcionário' : 'Novo funcionário'}</DialogTitle>

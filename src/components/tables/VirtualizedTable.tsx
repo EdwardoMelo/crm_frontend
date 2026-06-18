@@ -46,6 +46,10 @@ export function VirtualizedTable<T extends { id: number }>({
           bgcolor: 'background.paper',
           '& .MuiDataGrid-columnHeaders': { bgcolor: 'grey.50' },
           '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': { outline: 'none' },
+          ...(onRowClick && {
+            '& .MuiDataGrid-row': { cursor: 'pointer' },
+            '& .MuiDataGrid-row:hover': { bgcolor: 'grey.50' },
+          }),
         }}
       />
     </Box>

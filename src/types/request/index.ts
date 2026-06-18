@@ -76,3 +76,23 @@ export interface AuthUser {
   tenantNome: string;
   tenantSlug: string;
 }
+
+export interface UpsertTenantFiscalInfoRequest {
+  razaoSocial: string;
+  nomeFantasia?: string;
+  cnpj: string;
+  inscricaoEstadual?: string;
+  inscricaoMunicipal?: string;
+  regimeTributario?: import('../response').RegimeTributario;
+  cnaePrincipal?: string;
+  emailFiscal?: string;
+  telefone?: string;
+  logradouro?: string;
+  numero?: string;
+  complemento?: string;
+  bairro?: string;
+  cep?: string;
+  cidade?: string;
+  uf?: string;
+  codigoIbgeMunicipio?: string;
+}

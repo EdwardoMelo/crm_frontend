@@ -1,5 +1,6 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import BadgeIcon from '@mui/icons-material/Badge';
+import BusinessIcon from '@mui/icons-material/Business';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -32,6 +33,7 @@ const iconMap = {
   Work: WorkIcon,
   AccountBalance: AccountBalanceIcon,
   Badge: BadgeIcon,
+  Business: BusinessIcon,
 };
 
 interface SidebarProps {

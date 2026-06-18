@@ -5,6 +5,7 @@ export const menuItems = [
   { path: '/projetos', label: 'Projetos', icon: 'Work' },
   { path: '/fluxo-de-caixa', label: 'Fluxo de Caixa', icon: 'AccountBalance' },
   { path: '/funcionarios', label: 'Funcionários', icon: 'Badge' },
+  { path: '/perfil', label: 'Perfil da empresa', icon: 'Business' },
 ] as const;
 
 export const routeTitles: Record<string, string> = {
@@ -14,4 +15,5 @@ export const routeTitles: Record<string, string> = {
   '/projetos': 'Projetos',
   '/fluxo-de-caixa': 'Fluxo de Caixa',
   '/funcionarios': 'Funcionários',
+  '/perfil': 'Perfil da empresa',
 };

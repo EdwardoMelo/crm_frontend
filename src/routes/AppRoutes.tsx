@@ -5,6 +5,7 @@ import { ClientsPage } from '@pages/Clients/ClientsPage';
 import { DashboardPage } from '@pages/Dashboard/DashboardPage';
 import { EmployeesPage } from '@pages/Employees/EmployeesPage';
 import { LoginPage } from '@pages/Login/LoginPage';
+import { TenantFiscalProfilePage } from '@pages/Profile/TenantFiscalProfilePage';
 import { ProjectDetailPage } from '@pages/Projects/ProjectDetailPage';
 import { ProjectsPage } from '@pages/Projects/ProjectsPage';
 import { AuthInitializer, ProtectedRoute } from '@routes/ProtectedRoute';
@@ -29,6 +30,7 @@ export function AppRoutes() {
           <Route path="projetos/:id" element={<ProjectDetailPage />} />
           <Route path="fluxo-de-caixa" element={<CashFlowPage />} />
           <Route path="funcionarios" element={<EmployeesPage />} />
+          <Route path="perfil" element={<TenantFiscalProfilePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
