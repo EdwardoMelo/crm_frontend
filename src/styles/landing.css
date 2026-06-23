@@ -78,6 +78,17 @@
   --ring: oklch(0.55 0.20 258);
 }
 
+@layer base {
+  /* Reset de tipografia MUI — em @layer base para não sobrescrever utilities (mt-*, pt-*, etc.) */
+  .landing-root :where(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
+
+  .landing-root :where(a:not(.btn-primary):not(.btn-secondary)) {
+    color: inherit;
+  }
+}
+
 .landing-root {
   background-color: var(--color-background);
   color: var(--color-foreground);
@@ -85,15 +96,6 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv11", "ss01", "ss03";
-}
-
-/* Evita que estilos globais de páginas MUI (login/cadastro) afetem tipografia da landing */
-.landing-root :where(h1, h2, h3, h4, h5, h6, p) {
-  margin: 0;
-}
-
-.landing-root :where(a:not(.btn-primary):not(.btn-secondary)) {
-  color: inherit;
 }
 
 .landing-root .btn-primary,
