@@ -22,4 +22,18 @@ export class CashFlowService {
   static delete(id: number): Promise<void> {
     return api.delete(`/cashflow/${id}`).then(() => undefined);
   }
+
+  static uploadNotaFiscal(id: number, file: File): Promise<CashFlowResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api
+      .post<CashFlowResponse>(`/cashflow/${id}/nota-fiscal`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data);
+  }
+
+  static deleteNotaFiscal(id: number): Promise<void> {
+    return api.delete(`/cashflow/${id}/nota-fiscal`).then(() => undefined);
+  }
 }

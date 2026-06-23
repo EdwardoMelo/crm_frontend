@@ -3,7 +3,11 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 
 export function isDataGridActionClick(event: MuiEvent<ReactMouseEvent>): boolean {
   const target = event.target as HTMLElement;
-  return Boolean(target.closest('.row-actions-cell') || target.closest('button'));
+  return Boolean(
+    target.closest('.row-actions-cell') ||
+      target.closest('.nota-fiscal-cell') ||
+      target.closest('button'),
+  );
 }
 
 export function openRowDetail<T extends GridValidRowModel>(

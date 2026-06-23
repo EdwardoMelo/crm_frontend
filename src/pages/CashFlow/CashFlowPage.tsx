@@ -15,7 +15,7 @@ import {
   TextField,
 } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
-import { CashFlowForm } from '@components/forms/CashFlowForm';
+import { CashFlowForm, type CashFlowInvoiceAction } from '@components/forms/CashFlowForm';
 import type { CashFlowFormData } from '@components/forms/schemas';
 import { MoneyCard } from '@components/cards/MoneyCard';
 import { PageHeader } from '@components/common/PageHeader';
@@ -23,6 +23,7 @@ import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { CashFlowDetailContent } from '@components/dialogs/details/CashFlowDetailContent';
+import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import {
   createCashFlow,
@@ -39,7 +40,8 @@ import type { CashFlowResponse } from '@app-types/response';
 import type { CashFlowStatus, CashFlowType } from '@app-types/enums';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
-import { formatCurrency, formatDate } from '@utils/index';
+import { formatCurrency, formatDate, getErrorMessage } from '@utils/index';
+import { CashFlowService } from '@services/CashFlowService';
 import { useEffect, useMemo, useState } from 'react';
 
 export function CashFlowPage() {
@@ -126,6 +128,7 @@ export function CashFlowPage() {
       width: 120,
       valueFormatter: (value) => formatDate(value as string),
     },
+    cashFlowNotaFiscalColumn(),
     {
       field: 'actions',
       headerName: 'Ações',
@@ -149,7 +152,7 @@ export function CashFlowPage() {
     },
   ];
 
-  const handleSubmit = async (data: CashFlowFormData) => {
+  const handleSubmit = async (data: CashFlowFormData, invoice?: CashFlowInvoiceAction) => {
     const payload = {
       ...data,
       projectId: data.projectId ? Number(data.projectId) : undefined,
@@ -161,13 +164,36 @@ export function CashFlowPage() {
       ? await dispatch(updateCashFlow({ id: selected.id, data: payload }))
       : await dispatch(createCashFlow(payload));
 
-    if (createCashFlow.fulfilled.match(result) || updateCashFlow.fulfilled.match(result)) {
-      dispatch(showNotification({ message: 'Movimentação salva', severity: 'success' }));
-      setFormOpen(false);
-      setSelected(null);
-    } else {
+    if (!createCashFlow.fulfilled.match(result) && !updateCashFlow.fulfilled.match(result)) {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+      return;
     }
+
+    const cashFlowId = selected?.id ?? result.payload.id;
+
+    try {
+      if (invoice?.remove) {
+        await CashFlowService.deleteNotaFiscal(cashFlowId);
+      } else if (invoice?.file) {
+        await CashFlowService.uploadNotaFiscal(cashFlowId, invoice.file);
+      }
+    } catch (error) {
+      dispatch(
+        showNotification({
+          message: getErrorMessage(error),
+          severity: 'error',
+        }),
+      );
+      return;
+    }
+
+    if (invoice?.file || invoice?.remove) {
+      await dispatch(fetchCashFlows());
+    }
+
+    dispatch(showNotification({ message: 'Movimentação salva', severity: 'success' }));
+    setFormOpen(false);
+    setSelected(null);
   };
 
   const handleDelete = async () => {
@@ -321,6 +347,7 @@ export function CashFlowPage() {
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar movimentação' : 'Nova movimentação'}</DialogTitle>
         <CashFlowForm
+          key={selected?.id ?? 'new'}
           clients={clients}
           projects={projects}
           employees={employees}

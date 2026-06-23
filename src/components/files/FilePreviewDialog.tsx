@@ -16,7 +16,7 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import type { ProjectFileResponse } from '@app-types/response';
+import type { ProjectFileResponse, CashFlowNotaFiscalResponse } from '@app-types/response';
 import { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
@@ -26,8 +26,13 @@ import {
   isXlsxMime,
 } from './fileUtils';
 
+export type PreviewableFile = Pick<
+  ProjectFileResponse | CashFlowNotaFiscalResponse,
+  'fileName' | 'mimeType' | 'downloadUrl'
+>;
+
 interface FilePreviewDialogProps {
-  file: ProjectFileResponse | null;
+  file: PreviewableFile | null;
   open: boolean;
   onClose: () => void;
 }

@@ -3,6 +3,7 @@ import type { GridColDef } from '@mui/x-data-grid';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ProjectFilesSection } from '@components/files/ProjectFilesSection';
+import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import { fetchCashFlows } from '@store/slices/cashflow/cashFlowThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
@@ -73,6 +74,7 @@ export function ProjectDetailPage() {
       width: 120,
       valueFormatter: (value) => formatDate(value as string),
     },
+    cashFlowNotaFiscalColumn(),
   ];
 
   if (projectLoading && !project) {

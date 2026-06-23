@@ -69,6 +69,13 @@ export interface ProjectFileResponse {
   downloadUrl: string;
 }
 
+export interface CashFlowNotaFiscalResponse {
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+}
+
 export interface CashFlowResponse {
   id: number;
   descricao: string;
@@ -81,6 +88,7 @@ export interface CashFlowResponse {
   projectId: number | null;
   clientId: number | null;
   employeeId: number | null;
+  notaFiscal: CashFlowNotaFiscalResponse | null;
   createdAt: string;
   updatedAt: string;
 }
