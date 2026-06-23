@@ -46,6 +46,23 @@ export function VirtualizedTable<T extends { id: number }>({
           bgcolor: 'background.paper',
           '& .MuiDataGrid-columnHeaders': { bgcolor: 'grey.50' },
           '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': { outline: 'none' },
+          '& .MuiDataGrid-cell:has(.row-actions-cell), & .MuiDataGrid-cell:has(.nota-fiscal-cell)': {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          '& .MuiDataGrid-cell:has(.row-actions-cell) .MuiDataGrid-cellContent, & .MuiDataGrid-cell:has(.nota-fiscal-cell) .MuiDataGrid-cellContent':
+            {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+            },
+          '& .row-actions-cell': {
+            display: 'flex',
+            alignItems: 'center',
+            height: '100%',
+          },
           ...(onRowClick && {
             '& .MuiDataGrid-row': { cursor: 'pointer' },
             '& .MuiDataGrid-row:hover': { bgcolor: 'grey.50' },
