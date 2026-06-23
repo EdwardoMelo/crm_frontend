@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  Link,
   TextField,
   Typography,
 } from '@mui/material';
@@ -13,11 +14,13 @@ import { login } from '@store/slices/auth/authThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { useForm } from 'react-hook-form';
-import { Navigate } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useSearchParams } from 'react-router-dom';
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
+  const [searchParams] = useSearchParams();
   const { token, loading, error } = useAppSelector((state) => state.auth);
+  const registered = searchParams.get('registered') === '1';
 
   const {
     register,
@@ -29,7 +32,7 @@ export function LoginPage() {
   });
 
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const onSubmit = async (data: LoginFormData) => {
@@ -58,6 +61,12 @@ export function LoginPage() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Acesse sua conta para continuar
           </Typography>
+
+          {registered && (
+            <Alert severity="success" sx={{ mb: 2 }}>
+              Conta criada com sucesso! Faça login para continuar.
+            </Alert>
+          )}
 
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -88,6 +97,13 @@ export function LoginPage() {
               </Button>
             </Box>
           </form>
+
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
+            Não tem conta?{' '}
+            <Link component={RouterLink} to="/cadastro">
+              Criar conta grátis
+            </Link>
+          </Typography>
         </CardContent>
       </Card>
     </Box>

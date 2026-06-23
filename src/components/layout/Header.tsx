@@ -48,7 +48,7 @@ export function Header() {
             </Button>
           </Box>
         )}
-        <IconButton onClick={() => dispatch(logout())} title="Sair">
+        <IconButton onClick={() => { dispatch(logout()); navigate('/'); }} title="Sair">
           <LogoutIcon fontSize="small" />
         </IconButton>
       </Toolbar>

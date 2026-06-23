@@ -5,6 +5,16 @@ export interface LoginRequest {
   password: string;
 }
 
+export type AccountType = 'PESSOA_FISICA' | 'EMPRESA';
+
+export interface RegisterRequest {
+  accountType: AccountType;
+  nome: string;
+  nomeEmpresa?: string;
+  email: string;
+  password: string;
+}
+
 export interface CreateClientRequest {
   nome: string;
   email: string;

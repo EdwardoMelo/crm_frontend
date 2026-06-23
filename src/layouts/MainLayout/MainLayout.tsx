@@ -1,4 +1,4 @@
-import { Box, Drawer, useMediaQuery, useTheme } from '@mui/material';
+import { Box, CssBaseline, Drawer, useMediaQuery, useTheme } from '@mui/material';
 import { Header } from '@components/layout/Header';
 import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH, Sidebar } from '@components/layout/Sidebar';
 import { setMobileDrawerOpen } from '@store/slices/layout/layoutSlice';
@@ -14,7 +14,9 @@ export function MainLayout() {
   const sidebarWidth = isMobile ? SIDEBAR_WIDTH : sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH;
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <>
+      <CssBaseline />
+      <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       {!isMobile && (
         <Box
           component="nav"
@@ -61,5 +63,6 @@ export function MainLayout() {
         </Box>
       </Box>
     </Box>
+    </>
   );
 }

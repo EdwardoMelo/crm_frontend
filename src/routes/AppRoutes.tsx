@@ -4,18 +4,48 @@ import { CashFlowPage } from '@pages/CashFlow/CashFlowPage';
 import { ClientsPage } from '@pages/Clients/ClientsPage';
 import { DashboardPage } from '@pages/Dashboard/DashboardPage';
 import { EmployeesPage } from '@pages/Employees/EmployeesPage';
+import { LandingPage } from '@pages/Landing/LandingPage';
 import { LoginPage } from '@pages/Login/LoginPage';
 import { TenantFiscalProfilePage } from '@pages/Profile/TenantFiscalProfilePage';
 import { ProjectDetailPage } from '@pages/Projects/ProjectDetailPage';
 import { ProjectsPage } from '@pages/Projects/ProjectsPage';
-import { AuthInitializer, ProtectedRoute } from '@routes/ProtectedRoute';
+import { SignupPage } from '@pages/Signup/SignupPage';
+import {
+  AuthInitializer,
+  GuestOnlyRoute,
+  ProtectedRoute,
+  PublicHomeRoute,
+} from '@routes/ProtectedRoute';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 export function AppRoutes() {
   return (
     <AuthInitializer>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <PublicHomeRoute>
+              <LandingPage />
+            </PublicHomeRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <GuestOnlyRoute>
+              <LoginPage />
+            </GuestOnlyRoute>
+          }
+        />
+        <Route
+          path="/cadastro"
+          element={
+            <GuestOnlyRoute>
+              <SignupPage />
+            </GuestOnlyRoute>
+          }
+        />
         <Route
           element={
             <ProtectedRoute>
@@ -23,7 +53,7 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<DashboardPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="clientes" element={<ClientsPage />} />
           <Route path="orcamentos" element={<BudgetsPage />} />
           <Route path="projetos" element={<ProjectsPage />} />

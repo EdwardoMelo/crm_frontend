@@ -42,3 +42,41 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   return <>{children}</>;
 }
+
+/** Rotas de visitante: redireciona para o app se já autenticado */
+export function GuestOnlyRoute({ children }: { children: ReactNode }) {
+  const { token, initialized } = useAppSelector((state) => state.auth);
+
+  if (token && initialized) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (token && !initialized) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+/** Landing na raiz: visitantes veem a página; autenticados vão ao app */
+export function PublicHomeRoute({ children }: { children: ReactNode }) {
+  const { token, initialized } = useAppSelector((state) => state.auth);
+
+  if (token && initialized) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (token && !initialized) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  return <>{children}</>;
+}

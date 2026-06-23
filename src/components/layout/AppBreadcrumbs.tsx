@@ -6,10 +6,10 @@ export function AppBreadcrumbs() {
   const location = useLocation();
   const segments = location.pathname.split('/').filter(Boolean);
 
-  const crumbs: { label: string; path: string }[] = [{ label: 'Início', path: '/' }];
+  const crumbs: { label: string; path: string }[] = [{ label: 'Início', path: '/dashboard' }];
 
-  if (segments.length === 0) {
-    crumbs.push({ label: 'Dashboard', path: '/' });
+  if (location.pathname === '/dashboard') {
+    crumbs.push({ label: 'Dashboard', path: '/dashboard' });
   } else {
     let path = '';
     segments.forEach((segment) => {

@@ -77,8 +77,8 @@ export function Sidebar({ collapsed: collapsedProp, onNavigate }: SidebarProps) 
         {menuItems.map((item) => {
           const Icon = iconMap[item.icon];
           const active =
-            item.path === '/'
-              ? location.pathname === '/'
+            item.path === '/dashboard'
+              ? location.pathname === '/dashboard'
               : location.pathname.startsWith(item.path);
 
           const button = (

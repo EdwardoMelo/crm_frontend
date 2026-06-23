@@ -1,5 +1,5 @@
 export const menuItems = [
-  { path: '/', label: 'Dashboard', icon: 'Dashboard' },
+  { path: '/dashboard', label: 'Dashboard', icon: 'Dashboard' },
   { path: '/clientes', label: 'Clientes', icon: 'People' },
   { path: '/orcamentos', label: 'Orçamentos', icon: 'RequestQuote' },
   { path: '/projetos', label: 'Projetos', icon: 'Work' },
@@ -9,7 +9,7 @@ export const menuItems = [
 ] as const;
 
 export const routeTitles: Record<string, string> = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/clientes': 'Clientes',
   '/orcamentos': 'Orçamentos',
   '/projetos': 'Projetos',

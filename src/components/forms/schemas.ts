@@ -73,6 +73,26 @@ export const cashFlowSchema = z.object({
 
 export type CashFlowFormData = z.infer<typeof cashFlowSchema>;
 
+export const signupSchema = z
+  .object({
+    accountType: z.enum(['PESSOA_FISICA', 'EMPRESA']),
+    nome: z.string().min(1, 'Nome é obrigatório'),
+    nomeEmpresa: z.string().optional(),
+    email: z.string().min(1, 'E-mail é obrigatório').email('E-mail inválido'),
+    password: z.string().min(8, 'Senha deve ter no mínimo 8 caracteres'),
+    confirmPassword: z.string().min(1, 'Confirme a senha'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'As senhas não coincidem',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.accountType !== 'EMPRESA' || !!data.nomeEmpresa?.trim(), {
+    message: 'Nome da empresa é obrigatório',
+    path: ['nomeEmpresa'],
+  });
+
+export type SignupFormData = z.infer<typeof signupSchema>;
+
 const digitsOnly = (value: string) => value.replace(/\D/g, '');
 
 export const tenantFiscalSchema = z.object({

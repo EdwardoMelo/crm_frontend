@@ -100,6 +100,10 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
+export interface RegisterResponse {
+  message: string;
+}
+
 export type MeResponse = AuthUser;
 
 export type RegimeTributario =
