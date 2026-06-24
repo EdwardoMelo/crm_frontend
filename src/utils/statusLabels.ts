@@ -1,4 +1,12 @@
-import type { BudgetStatus, CashFlowStatus, CashFlowType, ProjectStatus } from '@app-types/enums';
+import type {
+  BudgetStatus,
+  CashFlowSourceType,
+  CashFlowStatus,
+  CashFlowType,
+  FixedItemLifecycleStatus,
+  InstallmentPlanStatus,
+  ProjectStatus,
+} from '@app-types/enums';
 
 export const budgetStatusLabels: Record<BudgetStatus, string> = {
   RASCUNHO: 'Rascunho',
@@ -27,6 +35,36 @@ export const cashFlowTypeLabels: Record<CashFlowType, string> = {
   ENTRADA: 'Entrada',
   SAIDA: 'Saída',
 };
+
+export const cashFlowSourceTypeLabels: Record<CashFlowSourceType, string> = {
+  MANUAL: 'Manual',
+  FIXED_EXPENSE: 'Despesa fixa',
+  FIXED_INCOME: 'Ganho fixo',
+  INSTALLMENT: 'Parcelamento',
+};
+
+export const fixedItemLifecycleLabels: Record<FixedItemLifecycleStatus, string> = {
+  INACTIVE: 'Inativo',
+  SCHEDULED: 'Agendado',
+  ACTIVE: 'Vigente',
+  EXPIRING_SOON: 'Expira em breve',
+  EXPIRED: 'Expirado',
+};
+
+export const installmentPlanStatusLabels: Record<InstallmentPlanStatus, string> = {
+  ACTIVE: 'Ativo',
+  COMPLETED: 'Concluído',
+  CANCELLED: 'Cancelado',
+};
+
+export function getFixedItemLifecycleColor(
+  status: FixedItemLifecycleStatus,
+): 'default' | 'success' | 'warning' | 'error' {
+  if (status === 'ACTIVE' || status === 'SCHEDULED') return 'success';
+  if (status === 'EXPIRING_SOON') return 'warning';
+  if (status === 'EXPIRED') return 'error';
+  return 'default';
+}
 
 export const tipoContratacaoLabels: Record<string, string> = {
   CLT: 'CLT',

@@ -2,6 +2,9 @@ import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './slices/auth/authSlice';
 import budgetReducer from './slices/budget/budgetSlice';
 import cashFlowReducer from './slices/cashflow/cashFlowSlice';
+import fixedExpenseReducer from './slices/fixedExpense/fixedExpenseSlice';
+import fixedIncomeReducer from './slices/fixedIncome/fixedIncomeSlice';
+import installmentReducer from './slices/installment/installmentSlice';
 import clientReducer from './slices/client/clientSlice';
 import dashboardReducer from './slices/dashboard/dashboardSlice';
 import employeeReducer from './slices/employee/employeeSlice';
@@ -19,6 +22,9 @@ export const store = configureStore({
     budget: budgetReducer,
     project: projectReducer,
     cashflow: cashFlowReducer,
+    fixedExpense: fixedExpenseReducer,
+    fixedIncome: fixedIncomeReducer,
+    installment: installmentReducer,
     dashboard: dashboardReducer,
     layout: layoutReducer,
     notification: notificationReducer,

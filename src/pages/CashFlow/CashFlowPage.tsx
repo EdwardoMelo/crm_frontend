@@ -24,6 +24,7 @@ import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { CashFlowDetailContent } from '@components/dialogs/details/CashFlowDetailContent';
 import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
+import { CashFlowSubNav } from '@components/cashflow/CashFlowSubNav';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import {
   createCashFlow,
@@ -37,9 +38,9 @@ import { fetchProjects } from '@store/slices/project/projectThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { CashFlowResponse } from '@app-types/response';
-import type { CashFlowStatus, CashFlowType } from '@app-types/enums';
+import type { CashFlowSourceType, CashFlowStatus, CashFlowType } from '@app-types/enums';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
-import { cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
+import { cashFlowSourceTypeLabels, cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, getErrorMessage } from '@utils/index';
 import { CashFlowService } from '@services/CashFlowService';
 import { useEffect, useMemo, useState } from 'react';
@@ -58,6 +59,7 @@ export function CashFlowPage() {
   const [detailItem, setDetailItem] = useState<CashFlowResponse | null>(null);
   const [tipoFilter, setTipoFilter] = useState<CashFlowType | 'ALL'>('ALL');
   const [statusFilter, setStatusFilter] = useState<CashFlowStatus | 'ALL'>('ALL');
+  const [sourceFilter, setSourceFilter] = useState<CashFlowSourceType | 'ALL'>('ALL');
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
 
@@ -76,11 +78,12 @@ export function CashFlowPage() {
     return items.filter((item) => {
       if (tipoFilter !== 'ALL' && item.tipo !== tipoFilter) return false;
       if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+      if (sourceFilter !== 'ALL' && item.sourceType !== sourceFilter) return false;
       if (periodStart && item.dataCompetencia < periodStart) return false;
       if (periodEnd && item.dataCompetencia > periodEnd) return false;
       return true;
     });
-  }, [items, tipoFilter, statusFilter, periodStart, periodEnd]);
+  }, [items, tipoFilter, statusFilter, sourceFilter, periodStart, periodEnd]);
 
   const { saldoAtual, saldoPrevisto } = useMemo(() => {
     let atual = 0;
@@ -118,6 +121,16 @@ export function CashFlowPage() {
         <StatusChip
           label={cashFlowStatusLabels[value as keyof typeof cashFlowStatusLabels]}
           status={value as string}
+        />
+      ),
+    },
+    {
+      field: 'sourceType',
+      headerName: 'Origem',
+      width: 130,
+      renderCell: ({ value }) => (
+        <StatusChip
+          label={cashFlowSourceTypeLabels[value as keyof typeof cashFlowSourceTypeLabels]}
         />
       ),
     },
@@ -210,6 +223,7 @@ export function CashFlowPage() {
 
   return (
     <>
+      <CashFlowSubNav />
       <PageHeader
         title="Fluxo de Caixa"
         subtitle="Controle entradas, saídas e saldos"
@@ -251,6 +265,22 @@ export function CashFlowPage() {
               <MenuItem value="PENDENTE">Pendente</MenuItem>
               <MenuItem value="PAGO">Pago</MenuItem>
               <MenuItem value="CANCELADO">Cancelado</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Origem</InputLabel>
+            <Select
+              label="Origem"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as CashFlowSourceType | 'ALL')}
+            >
+              <MenuItem value="ALL">Todas</MenuItem>
+              <MenuItem value="MANUAL">Manual</MenuItem>
+              <MenuItem value="FIXED_EXPENSE">Despesa fixa</MenuItem>
+              <MenuItem value="FIXED_INCOME">Ganho fixo</MenuItem>
+              <MenuItem value="INSTALLMENT">Parcelamento</MenuItem>
             </Select>
           </FormControl>
         </Grid>

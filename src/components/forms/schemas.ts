@@ -73,6 +73,65 @@ export const cashFlowSchema = z.object({
 
 export type CashFlowFormData = z.infer<typeof cashFlowSchema>;
 
+export const fixedItemSchema = z
+  .object({
+    description: z.string().min(1, 'Descrição é obrigatória'),
+    amount: z.number().min(0.01, 'Valor é obrigatório'),
+    category: z.string().optional(),
+    dueDayOfMonth: z.number().min(1).max(31),
+    startsOn: z.string().min(1, 'Início da vigência é obrigatório'),
+    endsOn: z.string().min(1, 'Fim da vigência é obrigatório'),
+    active: z.boolean().optional(),
+  })
+  .refine((data) => data.endsOn >= data.startsOn, {
+    message: 'Fim da vigência deve ser posterior ao início',
+    path: ['endsOn'],
+  });
+
+export type FixedItemFormData = z.infer<typeof fixedItemSchema>;
+
+export const fixedExpenseSchema = fixedItemSchema.extend({
+  employeeId: z.number().optional(),
+});
+
+export type FixedExpenseFormData = z.infer<typeof fixedExpenseSchema>;
+
+export const fixedIncomeSchema = fixedItemSchema.extend({
+  clientId: z.number().optional(),
+  projectId: z.number().optional(),
+});
+
+export type FixedIncomeFormData = z.infer<typeof fixedIncomeSchema>;
+
+export const renewFixedItemSchema = z
+  .object({
+    startsOn: z.string().min(1, 'Início da vigência é obrigatório'),
+    endsOn: z.string().min(1, 'Fim da vigência é obrigatório'),
+    amount: z.number().min(0.01).optional(),
+    dueDayOfMonth: z.number().min(1).max(31).optional(),
+  })
+  .refine((data) => data.endsOn >= data.startsOn, {
+    message: 'Fim da vigência deve ser posterior ao início',
+    path: ['endsOn'],
+  });
+
+export type RenewFixedItemFormData = z.infer<typeof renewFixedItemSchema>;
+
+export const installmentPlanSchema = z.object({
+  description: z.string().min(1, 'Descrição é obrigatória'),
+  type: z.enum(['ENTRADA', 'SAIDA']),
+  totalAmount: z.number().min(0.01, 'Valor total é obrigatório'),
+  installmentCount: z.number().min(1, 'Mínimo 1 parcela'),
+  interestRatePercent: z.number().min(0).optional(),
+  firstDueDate: z.string().min(1, 'Primeiro vencimento é obrigatório'),
+  category: z.string().optional(),
+  clientId: z.number().optional(),
+  projectId: z.number().optional(),
+  employeeId: z.number().optional(),
+});
+
+export type InstallmentPlanFormData = z.infer<typeof installmentPlanSchema>;
+
 export const signupSchema = z
   .object({
     accountType: z.enum(['PESSOA_FISICA', 'EMPRESA']),

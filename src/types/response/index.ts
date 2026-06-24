@@ -88,7 +88,75 @@ export interface CashFlowResponse {
   projectId: number | null;
   clientId: number | null;
   employeeId: number | null;
+  sourceType: import('../enums').CashFlowSourceType;
+  fixedExpenseId: number | null;
+  fixedIncomeId: number | null;
+  installmentPlanItemId: number | null;
   notaFiscal: CashFlowNotaFiscalResponse | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FixedExpenseResponse {
+  id: number;
+  description: string;
+  amount: number;
+  category: string | null;
+  dueDayOfMonth: number;
+  startsOn: string;
+  endsOn: string;
+  active: boolean;
+  employeeId: number | null;
+  renewedFromId: number | null;
+  lifecycleStatus: import('../enums').FixedItemLifecycleStatus;
+  daysUntilEnd: number;
+  renewalEligible: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FixedIncomeResponse {
+  id: number;
+  description: string;
+  amount: number;
+  category: string | null;
+  dueDayOfMonth: number;
+  startsOn: string;
+  endsOn: string;
+  active: boolean;
+  clientId: number | null;
+  projectId: number | null;
+  renewedFromId: number | null;
+  lifecycleStatus: import('../enums').FixedItemLifecycleStatus;
+  daysUntilEnd: number;
+  renewalEligible: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InstallmentPlanItemResponse {
+  id: number;
+  installmentNumber: number;
+  amount: number;
+  dueDate: string;
+  status: CashFlowStatus;
+  paidAt: string | null;
+}
+
+export interface InstallmentPlanResponse {
+  id: number;
+  description: string;
+  type: CashFlowType;
+  totalAmount: number;
+  installmentCount: number;
+  interestRatePercent: number | null;
+  firstDueDate: string;
+  category: string | null;
+  clientId: number | null;
+  projectId: number | null;
+  employeeId: number | null;
+  status: import('../enums').InstallmentPlanStatus;
+  items: InstallmentPlanItemResponse[];
   createdAt: string;
   updatedAt: string;
 }

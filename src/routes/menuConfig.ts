@@ -14,6 +14,9 @@ export const routeTitles: Record<string, string> = {
   '/orcamentos': 'Orçamentos',
   '/projetos': 'Projetos',
   '/fluxo-de-caixa': 'Fluxo de Caixa',
+  '/fluxo-de-caixa/despesas-fixas': 'Despesas fixas',
+  '/fluxo-de-caixa/ganhos-fixos': 'Ganhos fixos',
+  '/fluxo-de-caixa/parcelamentos': 'Parcelamentos',
   '/funcionarios': 'Funcionários',
   '/perfil': 'Perfil da empresa',
 };

@@ -58,7 +58,7 @@ export function CashFlowDetailContent({
           <DetailField
             label="Anexo"
             value={
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 {NotaFiscalIcon && <NotaFiscalIcon color="primary" fontSize="small" />}
                 <span>
                   {notaFiscal.fileName} ({formatFileSize(notaFiscal.sizeBytes)})

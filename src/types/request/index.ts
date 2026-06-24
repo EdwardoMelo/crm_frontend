@@ -77,6 +77,64 @@ export interface CreateCashFlowRequest {
 
 export type UpdateCashFlowRequest = Partial<CreateCashFlowRequest>;
 
+export interface CreateFixedExpenseRequest {
+  description: string;
+  amount: number;
+  category?: string;
+  dueDayOfMonth: number;
+  startsOn: string;
+  endsOn: string;
+  active?: boolean;
+  employeeId?: number;
+}
+
+export type UpdateFixedExpenseRequest = Partial<
+  Omit<CreateFixedExpenseRequest, 'startsOn' | 'endsOn'>
+>;
+
+export interface RenewFixedExpenseRequest {
+  startsOn: string;
+  endsOn: string;
+  amount?: number;
+  dueDayOfMonth?: number;
+}
+
+export interface CreateFixedIncomeRequest {
+  description: string;
+  amount: number;
+  category?: string;
+  dueDayOfMonth: number;
+  startsOn: string;
+  endsOn: string;
+  active?: boolean;
+  clientId?: number;
+  projectId?: number;
+}
+
+export type UpdateFixedIncomeRequest = Partial<
+  Omit<CreateFixedIncomeRequest, 'startsOn' | 'endsOn'>
+>;
+
+export interface RenewFixedIncomeRequest {
+  startsOn: string;
+  endsOn: string;
+  amount?: number;
+  dueDayOfMonth?: number;
+}
+
+export interface CreateInstallmentPlanRequest {
+  description: string;
+  type: import('../enums').CashFlowType;
+  totalAmount: number;
+  installmentCount: number;
+  interestRatePercent?: number;
+  firstDueDate: string;
+  category?: string;
+  clientId?: number;
+  projectId?: number;
+  employeeId?: number;
+}
+
 export interface AuthUser {
   id: number;
   nome: string;

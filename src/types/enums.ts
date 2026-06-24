@@ -19,4 +19,15 @@ export type CashFlowType = 'ENTRADA' | 'SAIDA';
 
 export type CashFlowStatus = 'PENDENTE' | 'PAGO' | 'CANCELADO';
 
+export type CashFlowSourceType = 'MANUAL' | 'FIXED_EXPENSE' | 'FIXED_INCOME' | 'INSTALLMENT';
+
+export type FixedItemLifecycleStatus =
+  | 'INACTIVE'
+  | 'SCHEDULED'
+  | 'ACTIVE'
+  | 'EXPIRING_SOON'
+  | 'EXPIRED';
+
+export type InstallmentPlanStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+
 export type UserRole = 'ADMIN' | 'USUARIO' | 'SYSTEM_ADMIN';

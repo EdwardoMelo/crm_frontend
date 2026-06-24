@@ -182,7 +182,7 @@ export function CashFlowForm({
               }}
             >
               {displayedInvoice ? (
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   {(() => {
                     const FileIcon = getFileIcon(displayedInvoice.mimeType);
                     return <FileIcon color="primary" fontSize="small" />;
