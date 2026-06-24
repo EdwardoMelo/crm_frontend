@@ -18,13 +18,14 @@ import {
 } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { PageHeader } from '@components/common/PageHeader';
+import { EmailTemplatesGuide } from '@components/profile/EmailTemplatesGuide';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
 import { FormTextField } from '@components/forms/fields';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
-import { BudgetEmailTemplateService } from '@services/BudgetEmailTemplateService';
+import { EmailTemplateService } from '@services/EmailTemplateService';
 import type {
-  BudgetEmailTemplateResponse,
-  BudgetEmailVariableOption,
+  EmailTemplateResponse,
+  EmailTemplateVariableOption,
 } from '@app-types/response';
 import { getErrorMessage } from '@utils/index';
 import { formatDateTime } from '@utils/index';
@@ -51,8 +52,8 @@ function formatVariableToken(key: string): string {
   return `{{${key}}}`;
 }
 
-function groupVariablesByDomain(variables: BudgetEmailVariableOption[]) {
-  const groups = new Map<string, BudgetEmailVariableOption[]>();
+function groupVariablesByDomain(variables: EmailTemplateVariableOption[]) {
+  const groups = new Map<string, EmailTemplateVariableOption[]>();
 
   for (const variable of variables) {
     const domain = variable.key.split('.')[0] ?? 'outros';
@@ -68,15 +69,15 @@ function groupVariablesByDomain(variables: BudgetEmailVariableOption[]) {
   }));
 }
 
-export function BudgetEmailTemplatesPage() {
-  const [items, setItems] = useState<BudgetEmailTemplateResponse[]>([]);
-  const [variables, setVariables] = useState<BudgetEmailVariableOption[]>([]);
+export function EmailTemplatesPage() {
+  const [items, setItems] = useState<EmailTemplateResponse[]>([]);
+  const [variables, setVariables] = useState<EmailTemplateVariableOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [selected, setSelected] = useState<BudgetEmailTemplateResponse | null>(null);
+  const [selected, setSelected] = useState<EmailTemplateResponse | null>(null);
   const [form, setForm] = useState<TemplateFormState>(emptyForm);
 
   const variableGroups = useMemo(() => groupVariablesByDomain(variables), [variables]);
@@ -86,8 +87,8 @@ export function BudgetEmailTemplatesPage() {
     setError(null);
     try {
       const [templates, vars] = await Promise.all([
-        BudgetEmailTemplateService.getAll(),
-        BudgetEmailTemplateService.getVariables(),
+        EmailTemplateService.getAll(),
+        EmailTemplateService.getVariables(),
       ]);
       setItems(templates);
       setVariables(vars);
@@ -108,7 +109,7 @@ export function BudgetEmailTemplatesPage() {
     setFormOpen(true);
   };
 
-  const openEdit = (template: BudgetEmailTemplateResponse) => {
+  const openEdit = (template: EmailTemplateResponse) => {
     setSelected(template);
     setForm({
       nome: template.nome,
@@ -127,9 +128,9 @@ export function BudgetEmailTemplatesPage() {
     setError(null);
     try {
       if (selected) {
-        await BudgetEmailTemplateService.update(selected.id, form);
+        await EmailTemplateService.update(selected.id, form);
       } else {
-        await BudgetEmailTemplateService.create(form);
+        await EmailTemplateService.create(form);
       }
       setFormOpen(false);
       await loadData();
@@ -144,7 +145,7 @@ export function BudgetEmailTemplatesPage() {
     if (!selected) return;
     setSaving(true);
     try {
-      await BudgetEmailTemplateService.delete(selected.id);
+      await EmailTemplateService.delete(selected.id);
       setDeleteOpen(false);
       setSelected(null);
       await loadData();
@@ -155,7 +156,7 @@ export function BudgetEmailTemplatesPage() {
     }
   };
 
-  const columns: GridColDef<BudgetEmailTemplateResponse>[] = [
+  const columns: GridColDef<EmailTemplateResponse>[] = [
     { field: 'nome', headerName: 'Nome', flex: 1, minWidth: 160 },
     { field: 'assunto', headerName: 'Assunto', flex: 1, minWidth: 200 },
     {
@@ -207,6 +208,8 @@ export function BudgetEmailTemplatesPage() {
           </Button>
         }
       />
+
+      <EmailTemplatesGuide />
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
@@ -263,7 +266,7 @@ export function BudgetEmailTemplatesPage() {
                 maxHeight: { xs: '40vh', md: 'none' },
               }}
             >
-              <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }} gutterBottom>
                 Variáveis
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>

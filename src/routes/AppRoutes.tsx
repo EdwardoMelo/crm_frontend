@@ -13,7 +13,7 @@ import { EmployeesPage } from '@pages/Employees/EmployeesPage';
 import { LandingPage } from '@pages/Landing/LandingPage';
 import { LoginPage } from '@pages/Login/LoginPage';
 import { TenantFiscalProfilePage } from '@pages/Profile/TenantFiscalProfilePage';
-import { BudgetEmailTemplatesPage } from '@pages/Profile/BudgetEmailTemplatesPage';
+import { EmailTemplatesPage } from '@pages/Profile/EmailTemplatesPage';
 import { ProjectDetailPage } from '@pages/Projects/ProjectDetailPage';
 import { ProjectsPage } from '@pages/Projects/ProjectsPage';
 import { SignupPage } from '@pages/Signup/SignupPage';
@@ -87,7 +87,7 @@ export function AppRoutes() {
           <Route path="fluxo-de-caixa/parcelamentos" element={<InstallmentsPage />} />
           <Route path="funcionarios" element={<EmployeesPage />} />
           <Route path="perfil" element={<TenantFiscalProfilePage />} />
-          <Route path="perfil/templates-orcamento" element={<BudgetEmailTemplatesPage />} />
+          <Route path="perfil/templates-email" element={<EmailTemplatesPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

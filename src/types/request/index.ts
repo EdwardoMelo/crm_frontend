@@ -193,17 +193,16 @@ export interface SendBudgetEmailRequest {
   templateNome?: string;
 }
 
-export interface CreateBudgetEmailTemplateRequest {
+export interface CreateEmailTemplateRequest {
   nome: string;
   assunto: string;
   corpo: string;
   variaveis?: string[];
 }
 
-export type UpdateBudgetEmailTemplateRequest = Partial<CreateBudgetEmailTemplateRequest>;
+export type UpdateEmailTemplateRequest = Partial<CreateEmailTemplateRequest>;
 
-export interface PreviewBudgetEmailTemplateRequest {
-  budgetId: number;
+export interface PreviewEmailTemplateRequest {
   assunto: string;
   corpo: string;
 }

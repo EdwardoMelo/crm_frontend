@@ -309,7 +309,7 @@ export interface BudgetEmailUsuarioContext {
   email: string;
 }
 
-export interface BudgetEmailTemplateResponse {
+export interface EmailTemplateResponse {
   id: number;
   nome: string;
   assunto: string;
@@ -325,12 +325,12 @@ export interface BudgetEmailContextResponse {
   orcamento: BudgetEmailOrcamentoContext;
   usuario: BudgetEmailUsuarioContext;
   arquivo: BudgetFileResponse | null;
-  templates: BudgetEmailTemplateResponse[];
+  templates: EmailTemplateResponse[];
   assuntoSugerido: string;
   destinatario: string;
 }
 
-export interface BudgetEmailTemplatePreviewResponse {
+export interface EmailTemplatePreviewResponse {
   assunto: string;
   corpo: string;
   variaveis: string[];
@@ -342,7 +342,7 @@ export interface SendBudgetEmailResultResponse {
   modoAnexo: 'ANEXO' | 'LINK';
 }
 
-export interface BudgetEmailVariableOption {
+export interface EmailTemplateVariableOption {
   key: string;
   label: string;
 }

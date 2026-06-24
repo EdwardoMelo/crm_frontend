@@ -19,12 +19,12 @@ import {
   Typography,
 } from '@mui/material';
 import { CopyableField } from '@components/common/CopyableField';
-import { BudgetEmailTemplateService } from '@services/BudgetEmailTemplateService';
+import { EmailTemplateService } from '@services/EmailTemplateService';
 import { BudgetService } from '@services/BudgetService';
 import type { BudgetResponse } from '@app-types/response';
 import type {
   BudgetEmailContextResponse,
-  BudgetEmailTemplatePreviewResponse,
+  EmailTemplatePreviewResponse,
 } from '@app-types/response';
 import { getErrorMessage } from '@utils/index';
 import { useCallback, useEffect, useState } from 'react';
@@ -53,7 +53,7 @@ export function BudgetSendEmailDialog({
   const [templateNome, setTemplateNome] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [preview, setPreview] = useState<BudgetEmailTemplatePreviewResponse | null>(null);
+  const [preview, setPreview] = useState<EmailTemplatePreviewResponse | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
   const loadContext = useCallback(async () => {
@@ -102,11 +102,7 @@ export function BudgetSendEmailDialog({
     setPreviewLoading(true);
     setError(null);
     try {
-      const result = await BudgetEmailTemplateService.preview({
-        budgetId: budget.id,
-        assunto,
-        corpo,
-      });
+      const result = await EmailTemplateService.preview(budget.id, { assunto, corpo });
       setPreview(result);
       setPreviewOpen(true);
     } catch (err) {

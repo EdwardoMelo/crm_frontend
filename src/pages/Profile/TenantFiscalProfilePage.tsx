@@ -103,7 +103,7 @@ export function TenantFiscalProfilePage() {
 
       <Alert severity="info" sx={{ mb: 3 }}>
         Configure também os{' '}
-        <Link component={RouterLink} to="/perfil/templates-orcamento">
+        <Link component={RouterLink} to="/perfil/templates-email">
           templates de e-mail
         </Link>{' '}
         para agilizar o envio de propostas aos clientes.

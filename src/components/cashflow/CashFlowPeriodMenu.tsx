@@ -89,7 +89,7 @@ export function CashFlowPeriodMenu({
           },
         }}
       >
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
           <IconButton
             size="small"
             aria-label="Ano anterior"
@@ -97,7 +97,7 @@ export function CashFlowPeriodMenu({
           >
             <ChevronLeftIcon fontSize="small" />
           </IconButton>
-          <Typography variant="subtitle2" fontWeight={600}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             {menuYear}
           </Typography>
           <IconButton

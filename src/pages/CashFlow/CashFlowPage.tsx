@@ -326,10 +326,8 @@ export function CashFlowPage() {
 
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="space-between"
         spacing={1}
-        sx={{ mb: filtersOpen ? 2 : 3 }}
+        sx={{ alignItems: 'center', justifyContent: 'space-between', mb: filtersOpen ? 2 : 3 }}
       >
         <CashFlowPeriodMenu
           periodStart={periodStart}
@@ -338,7 +336,7 @@ export function CashFlowPage() {
             updateListFilters({ periodStart: start, periodEnd: end });
           }}
         />
-        <Stack direction="row" alignItems="center" spacing={0.5}>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           {hasActiveFilters && (
             <Button
               size="small"

@@ -6,7 +6,7 @@ export const menuItems = [
   { path: '/fluxo-de-caixa', label: 'Fluxo de Caixa', icon: 'AccountBalance' },
   { path: '/funcionarios', label: 'Funcionários', icon: 'Badge' },
   { path: '/perfil', label: 'Perfil da empresa', icon: 'Business' },
-  { path: '/perfil/templates-orcamento', label: 'Templates de e-mail', icon: 'Email' },
+  { path: '/perfil/templates-email', label: 'Templates de e-mail', icon: 'Email' },
 ] as const;
 
 export const routeTitles: Record<string, string> = {
@@ -20,5 +20,5 @@ export const routeTitles: Record<string, string> = {
   '/fluxo-de-caixa/parcelamentos': 'Parcelamentos',
   '/funcionarios': 'Funcionários',
   '/perfil': 'Perfil da empresa',
-  '/perfil/templates-orcamento': 'Templates de e-mail',
+  '/perfil/templates-email': 'Templates de e-mail',
 };

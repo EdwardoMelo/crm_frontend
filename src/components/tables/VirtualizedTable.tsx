@@ -65,6 +65,11 @@ export function VirtualizedTable<T extends { id: number }>({
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
 
+  const handleSortModelChange = (model: GridSortModel) => {
+    const nextModel = isServerSorting && model.length > 1 ? [model[0]!] : model;
+    onSortModelChange?.(nextModel);
+  };
+
   return (
     <Box sx={{ width: '100%', height }}>
       <DataGrid
@@ -75,8 +80,7 @@ export function VirtualizedTable<T extends { id: number }>({
         pageSizeOptions={[10, 25, 50, 100]}
         sortingMode={sortingMode}
         sortModel={sortModel}
-        onSortModelChange={onSortModelChange}
-        disableMultipleColumnsSorting={isServerSorting}
+        onSortModelChange={onSortModelChange ? handleSortModelChange : undefined}
         sortingOrder={isServerSorting ? SERVER_SORTING_ORDER : undefined}
         initialState={{ pagination: { paginationModel: { pageSize } } }}
         onRowClick={onRowClick}
