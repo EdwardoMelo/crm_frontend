@@ -10,7 +10,6 @@ import { InstallmentPlanForm } from '@components/forms/InstallmentPlanForm';
 import type { InstallmentPlanFormData } from '@components/forms/schemas';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import { fetchClients } from '@store/slices/client/clientThunks';
-import { fetchEmployees } from '@store/slices/employee/employeeThunks';
 import {
   cancelInstallmentPlan,
   createInstallmentPlan,
@@ -30,7 +29,6 @@ export function InstallmentsPage() {
   const { items, loading, saving } = useAppSelector((state) => state.installment);
   const { items: clients } = useAppSelector((state) => state.client);
   const { items: projects } = useAppSelector((state) => state.project);
-  const { items: employees } = useAppSelector((state) => state.employee);
 
   const [formOpen, setFormOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -40,7 +38,6 @@ export function InstallmentsPage() {
     void dispatch(fetchInstallmentPlans());
     void dispatch(fetchClients());
     void dispatch(fetchProjects());
-    void dispatch(fetchEmployees());
   }, [dispatch]);
 
   const columns: GridColDef<InstallmentPlanResponse>[] = [
@@ -106,7 +103,6 @@ export function InstallmentsPage() {
       interestRatePercent: data.interestRatePercent || undefined,
       clientId: data.clientId || undefined,
       projectId: data.projectId || undefined,
-      employeeId: data.employeeId || undefined,
     };
     const result = await dispatch(createInstallmentPlan(payload));
     if (createInstallmentPlan.fulfilled.match(result)) {
@@ -149,7 +145,6 @@ export function InstallmentsPage() {
           saving={saving}
           clients={clients}
           projects={projects}
-          employees={employees}
           onSubmit={handleSubmit}
           onClose={() => setFormOpen(false)}
         />

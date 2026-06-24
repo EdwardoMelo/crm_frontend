@@ -136,16 +136,32 @@ export function FixedExpensesPage() {
   ];
 
   const handleSubmit = async (data: FixedExpenseFormData) => {
+    if (selected) {
+      const { startsOn: _startsOn, endsOn: _endsOn, ...updateData } = data;
+      const payload = {
+        ...updateData,
+        category: data.category || undefined,
+        employeeId: data.employeeId || undefined,
+      };
+      const result = await dispatch(updateFixedExpense({ id: selected.id, data: payload }));
+      if (updateFixedExpense.fulfilled.match(result)) {
+        dispatch(showNotification({ message: 'Despesa fixa salva', severity: 'success' }));
+        setFormOpen(false);
+        setSelected(null);
+      } else {
+        dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+      }
+      return;
+    }
+
     const payload = {
       ...data,
       category: data.category || undefined,
       employeeId: data.employeeId || undefined,
     };
-    const result = selected
-      ? await dispatch(updateFixedExpense({ id: selected.id, data: payload }))
-      : await dispatch(createFixedExpense(payload));
+    const result = await dispatch(createFixedExpense(payload));
 
-    if (createFixedExpense.fulfilled.match(result) || updateFixedExpense.fulfilled.match(result)) {
+    if (createFixedExpense.fulfilled.match(result)) {
       dispatch(showNotification({ message: 'Despesa fixa salva', severity: 'success' }));
       setFormOpen(false);
       setSelected(null);

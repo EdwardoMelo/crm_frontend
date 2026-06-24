@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { CashFlowService } from '@services/CashFlowService';
-import type { CreateCashFlowRequest, UpdateCashFlowRequest } from '@app-types/request';
+import type { CashFlowListFilters, CreateCashFlowRequest, UpdateCashFlowRequest } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
 export const fetchCashFlows = createAsyncThunk(
   'cashflow/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (filters: CashFlowListFilters | undefined, { rejectWithValue }) => {
     try {
-      return await CashFlowService.getAll();
+      return await CashFlowService.getAll(filters);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

@@ -127,7 +127,6 @@ export const installmentPlanSchema = z.object({
   category: z.string().optional(),
   clientId: z.number().optional(),
   projectId: z.number().optional(),
-  employeeId: z.number().optional(),
 });
 
 export type InstallmentPlanFormData = z.infer<typeof installmentPlanSchema>;

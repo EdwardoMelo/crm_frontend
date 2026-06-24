@@ -1,9 +1,22 @@
-import { createSlice } from '@reduxjs/toolkit';
-import type { CashFlowResponse } from '@app-types/response';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { CashFlowResponse, CashFlowSummaryResponse } from '@app-types/response';
+import { logout } from '../auth/authThunks';
 import { createCashFlow, deleteCashFlow, fetchCashFlows, updateCashFlow } from './cashFlowThunks';
+import {
+  type CashFlowListFiltersState,
+  getClearedCashFlowListFilters,
+  getDefaultCashFlowListFilters,
+} from './cashFlowListFilters';
+import {
+  clearCashFlowListFiltersStorage,
+  readCashFlowListFiltersFromStorage,
+  writeCashFlowListFiltersToStorage,
+} from './cashFlowListFiltersStorage';
 
 interface CashFlowState {
   items: CashFlowResponse[];
+  summary: CashFlowSummaryResponse | null;
+  listFilters: CashFlowListFiltersState;
   loading: boolean;
   saving: boolean;
   error: string | null;
@@ -11,6 +24,8 @@ interface CashFlowState {
 
 const initialState: CashFlowState = {
   items: [],
+  summary: null,
+  listFilters: readCashFlowListFiltersFromStorage() ?? getDefaultCashFlowListFilters(),
   loading: false,
   saving: false,
   error: null,
@@ -23,6 +38,14 @@ const cashFlowSlice = createSlice({
     clearCashFlowError: (state) => {
       state.error = null;
     },
+    setCashFlowListFilters: (state, action: PayloadAction<Partial<CashFlowListFiltersState>>) => {
+      state.listFilters = { ...state.listFilters, ...action.payload };
+      writeCashFlowListFiltersToStorage(state.listFilters);
+    },
+    clearCashFlowListFilters: (state) => {
+      state.listFilters = getClearedCashFlowListFilters();
+      writeCashFlowListFiltersToStorage(state.listFilters);
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -32,7 +55,8 @@ const cashFlowSlice = createSlice({
       })
       .addCase(fetchCashFlows.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload;
+        state.items = action.payload.items;
+        state.summary = action.payload.summary;
       })
       .addCase(fetchCashFlows.rejected, (state, action) => {
         state.loading = false;
@@ -71,9 +95,14 @@ const cashFlowSlice = createSlice({
       .addCase(deleteCashFlow.rejected, (state, action) => {
         state.saving = false;
         state.error = action.payload as string;
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.listFilters = getDefaultCashFlowListFilters();
+        clearCashFlowListFiltersStorage();
       });
   },
 });
 
-export const { clearCashFlowError } = cashFlowSlice.actions;
+export const { clearCashFlowError, setCashFlowListFilters, clearCashFlowListFilters } =
+  cashFlowSlice.actions;
 export default cashFlowSlice.reducer;

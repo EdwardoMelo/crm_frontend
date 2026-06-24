@@ -27,7 +27,6 @@ interface InstallmentPlanFormProps {
   saving?: boolean;
   clients: { id: number; nome: string }[];
   projects: { id: number; titulo: string }[];
-  employees: { id: number; nome: string }[];
   onSubmit: (data: InstallmentPlanFormData) => void;
   onClose: () => void;
 }
@@ -36,7 +35,6 @@ export function InstallmentPlanForm({
   saving,
   clients,
   projects,
-  employees,
   onSubmit,
   onClose,
 }: InstallmentPlanFormProps) {
@@ -191,32 +189,6 @@ export function InstallmentPlanForm({
                     {projects.map((p) => (
                       <MenuItem key={p.id} value={p.id}>
                         {p.titulo}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <Controller
-              name="employeeId"
-              control={control}
-              render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>Funcionário</InputLabel>
-                  <Select
-                    label="Funcionário"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {employees.map((e) => (
-                      <MenuItem key={e.id} value={e.id}>
-                        {e.nome}
                       </MenuItem>
                     ))}
                   </Select>

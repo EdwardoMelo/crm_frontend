@@ -145,17 +145,34 @@ export function FixedIncomesPage() {
   ];
 
   const handleSubmit = async (data: FixedIncomeFormData) => {
+    if (selected) {
+      const { startsOn: _startsOn, endsOn: _endsOn, ...updateData } = data;
+      const payload = {
+        ...updateData,
+        category: data.category || undefined,
+        clientId: data.clientId || undefined,
+        projectId: data.projectId || undefined,
+      };
+      const result = await dispatch(updateFixedIncome({ id: selected.id, data: payload }));
+      if (updateFixedIncome.fulfilled.match(result)) {
+        dispatch(showNotification({ message: 'Ganho fixo salvo', severity: 'success' }));
+        setFormOpen(false);
+        setSelected(null);
+      } else {
+        dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+      }
+      return;
+    }
+
     const payload = {
       ...data,
       category: data.category || undefined,
       clientId: data.clientId || undefined,
       projectId: data.projectId || undefined,
     };
-    const result = selected
-      ? await dispatch(updateFixedIncome({ id: selected.id, data: payload }))
-      : await dispatch(createFixedIncome(payload));
+    const result = await dispatch(createFixedIncome(payload));
 
-    if (createFixedIncome.fulfilled.match(result) || updateFixedIncome.fulfilled.match(result)) {
+    if (createFixedIncome.fulfilled.match(result)) {
       dispatch(showNotification({ message: 'Ganho fixo salvo', severity: 'success' }));
       setFormOpen(false);
       setSelected(null);

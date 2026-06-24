@@ -1,7 +1,10 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import FilterListOffIcon from '@mui/icons-material/FilterListOff';
 import {
+  Badge,
   Button,
   Dialog,
   DialogTitle,
@@ -24,8 +27,13 @@ import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { CashFlowDetailContent } from '@components/dialogs/details/CashFlowDetailContent';
 import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
+import { CashFlowPeriodMenu } from '@components/cashflow/CashFlowPeriodMenu';
 import { CashFlowSubNav } from '@components/cashflow/CashFlowSubNav';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
+import {
+  clearCashFlowListFilters,
+  setCashFlowListFilters,
+} from '@store/slices/cashflow/cashFlowSlice';
 import {
   createCashFlow,
   deleteCashFlow,
@@ -37,34 +45,81 @@ import { fetchEmployees } from '@store/slices/employee/employeeThunks';
 import { fetchProjects } from '@store/slices/project/projectThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
+import {
+  type CashFlowListFiltersState,
+  toCashFlowApiFilters,
+} from '@store/slices/cashflow/cashFlowListFilters';
 import type { CashFlowResponse } from '@app-types/response';
 import type { CashFlowSourceType, CashFlowStatus, CashFlowType } from '@app-types/enums';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
+import { formatCashFlowPeriodLabel } from '@utils/cashFlowPeriod';
 import { cashFlowSourceTypeLabels, cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, getErrorMessage } from '@utils/index';
 import { CashFlowService } from '@services/CashFlowService';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function CashFlowPage() {
   const dispatch = useAppDispatch();
-  const { items, loading, saving } = useAppSelector((state) => state.cashflow);
+  const {
+    items,
+    summary,
+    loading,
+    saving,
+    listFilters,
+  } = useAppSelector((state) => state.cashflow);
   const { items: clients } = useAppSelector((state) => state.client);
   const { items: projects } = useAppSelector((state) => state.project);
   const { items: employees } = useAppSelector((state) => state.employee);
+
+  const {
+    tipo: tipoFilter,
+    status: statusFilter,
+    sourceType: sourceFilter,
+    periodStart,
+    periodEnd,
+  } = listFilters;
 
   const [formOpen, setFormOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashFlowResponse | null>(null);
   const [detailItem, setDetailItem] = useState<CashFlowResponse | null>(null);
-  const [tipoFilter, setTipoFilter] = useState<CashFlowType | 'ALL'>('ALL');
-  const [statusFilter, setStatusFilter] = useState<CashFlowStatus | 'ALL'>('ALL');
-  const [sourceFilter, setSourceFilter] = useState<CashFlowSourceType | 'ALL'>('ALL');
-  const [periodStart, setPeriodStart] = useState('');
-  const [periodEnd, setPeriodEnd] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const updateListFilters = useCallback(
+    (patch: Partial<CashFlowListFiltersState>) => {
+      dispatch(setCashFlowListFilters(patch));
+    },
+    [dispatch],
+  );
+
+  const apiFilters = useMemo(() => toCashFlowApiFilters(listFilters), [listFilters]);
+
+  const periodLabel = useMemo(
+    () => formatCashFlowPeriodLabel(periodStart, periodEnd),
+    [periodStart, periodEnd],
+  );
+
+  const hasAdvancedFilters =
+    tipoFilter !== 'ALL' || statusFilter !== 'ALL' || sourceFilter !== 'ALL';
+
+  const hasPeriodFilter = periodStart !== null || periodEnd !== null;
+
+  const hasActiveFilters = hasAdvancedFilters || hasPeriodFilter;
+
+  const clearAllFilters = () => {
+    dispatch(clearCashFlowListFilters());
+  };
+
+  const reloadCashFlows = useCallback(() => {
+    void dispatch(fetchCashFlows(apiFilters));
+  }, [dispatch, apiFilters]);
 
   useEffect(() => {
-    void dispatch(fetchCashFlows());
+    reloadCashFlows();
+  }, [reloadCashFlows]);
+
+  useEffect(() => {
     void dispatch(fetchClients());
     void dispatch(fetchProjects());
     void dispatch(fetchEmployees());
@@ -74,28 +129,8 @@ export function CashFlowPage() {
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p.titulo])), [projects]);
   const employeeMap = useMemo(() => new Map(employees.map((e) => [e.id, e.nome])), [employees]);
 
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      if (tipoFilter !== 'ALL' && item.tipo !== tipoFilter) return false;
-      if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
-      if (sourceFilter !== 'ALL' && item.sourceType !== sourceFilter) return false;
-      if (periodStart && item.dataCompetencia < periodStart) return false;
-      if (periodEnd && item.dataCompetencia > periodEnd) return false;
-      return true;
-    });
-  }, [items, tipoFilter, statusFilter, sourceFilter, periodStart, periodEnd]);
-
-  const { saldoAtual, saldoPrevisto } = useMemo(() => {
-    let atual = 0;
-    let previsto = 0;
-    filteredItems.forEach((item) => {
-      const sign = item.tipo === 'ENTRADA' ? 1 : -1;
-      const value = item.valor * sign;
-      if (item.status === 'PAGO') atual += value;
-      if (item.status !== 'CANCELADO') previsto += value;
-    });
-    return { saldoAtual: atual, saldoPrevisto: previsto };
-  }, [filteredItems]);
+  const saldoAtual = summary?.saldoAtual ?? 0;
+  const saldoPrevisto = summary?.saldoPrevisto ?? 0;
 
   const columns: GridColDef<CashFlowResponse>[] = [
     { field: 'descricao', headerName: 'Descrição', flex: 1, minWidth: 180 },
@@ -200,9 +235,7 @@ export function CashFlowPage() {
       return;
     }
 
-    if (invoice?.file || invoice?.remove) {
-      await dispatch(fetchCashFlows());
-    }
+    reloadCashFlows();
 
     dispatch(showNotification({ message: 'Movimentação salva', severity: 'success' }));
     setFormOpen(false);
@@ -216,6 +249,7 @@ export function CashFlowPage() {
       dispatch(showNotification({ message: 'Movimentação excluída', severity: 'success' }));
       setDeleteOpen(false);
       setSelected(null);
+      reloadCashFlows();
     } else {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
     }
@@ -226,7 +260,7 @@ export function CashFlowPage() {
       <CashFlowSubNav />
       <PageHeader
         title="Fluxo de Caixa"
-        subtitle="Controle entradas, saídas e saldos"
+        subtitle="Controle entradas, saídas e saldos do período selecionado"
         actionButton={
           <Button
             variant="contained"
@@ -238,6 +272,46 @@ export function CashFlowPage() {
         }
       />
 
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={1}
+        sx={{ mb: filtersOpen ? 2 : 3 }}
+      >
+        <CashFlowPeriodMenu
+          periodStart={periodStart}
+          periodEnd={periodEnd}
+          onPeriodChange={(start, end) => {
+            updateListFilters({ periodStart: start, periodEnd: end });
+          }}
+        />
+        <Stack direction="row" alignItems="center" spacing={0.5}>
+          {hasActiveFilters && (
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<FilterListOffIcon />}
+              onClick={clearAllFilters}
+              sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}
+            >
+              Limpar todos os filtros
+            </Button>
+          )}
+          <IconButton
+            onClick={() => setFiltersOpen((open) => !open)}
+            color={filtersOpen ? 'primary' : 'default'}
+            aria-label={filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
+            aria-pressed={filtersOpen}
+          >
+            <Badge color="secondary" variant="dot" invisible={!hasActiveFilters}>
+              <FilterListIcon />
+            </Badge>
+          </IconButton>
+        </Stack>
+      </Stack>
+
+      {filtersOpen && (
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <FormControl fullWidth size="small">
@@ -245,7 +319,7 @@ export function CashFlowPage() {
             <Select
               label="Tipo"
               value={tipoFilter}
-              onChange={(e) => setTipoFilter(e.target.value as CashFlowType | 'ALL')}
+              onChange={(e) => updateListFilters({ tipo: e.target.value as CashFlowType | 'ALL' })}
             >
               <MenuItem value="ALL">Todos</MenuItem>
               <MenuItem value="ENTRADA">Entrada</MenuItem>
@@ -259,7 +333,7 @@ export function CashFlowPage() {
             <Select
               label="Status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as CashFlowStatus | 'ALL')}
+              onChange={(e) => updateListFilters({ status: e.target.value as CashFlowStatus | 'ALL' })}
             >
               <MenuItem value="ALL">Todos</MenuItem>
               <MenuItem value="PENDENTE">Pendente</MenuItem>
@@ -274,7 +348,9 @@ export function CashFlowPage() {
             <Select
               label="Origem"
               value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value as CashFlowSourceType | 'ALL')}
+              onChange={(e) =>
+                updateListFilters({ sourceType: e.target.value as CashFlowSourceType | 'ALL' })
+              }
             >
               <MenuItem value="ALL">Todas</MenuItem>
               <MenuItem value="MANUAL">Manual</MenuItem>
@@ -291,8 +367,8 @@ export function CashFlowPage() {
             fullWidth
             size="small"
             slotProps={{ inputLabel: { shrink: true } }}
-            value={periodStart}
-            onChange={(e) => setPeriodStart(e.target.value)}
+            value={periodStart ?? ''}
+            onChange={(e) => updateListFilters({ periodStart: e.target.value || null })}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -302,23 +378,41 @@ export function CashFlowPage() {
             fullWidth
             size="small"
             slotProps={{ inputLabel: { shrink: true } }}
-            value={periodEnd}
-            onChange={(e) => setPeriodEnd(e.target.value)}
+            value={periodEnd ?? ''}
+            onChange={(e) => updateListFilters({ periodEnd: e.target.value || null })}
+          />
+        </Grid>
+        {hasActiveFilters && (
+          <Grid size={{ xs: 12 }} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<FilterListOffIcon />}
+              onClick={clearAllFilters}
+              sx={{ textTransform: 'none' }}
+            >
+              Limpar todos os filtros
+            </Button>
+          </Grid>
+        )}
+      </Grid>
+      )}
+
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <MoneyCard title={`Saldo atual (pagos) — ${periodLabel}`} value={saldoAtual} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <MoneyCard
+            title={`Saldo previsto — ${periodLabel}`}
+            value={saldoPrevisto}
+            variant="warning"
           />
         </Grid>
       </Grid>
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <MoneyCard title="Saldo atual (pagos)" value={saldoAtual} />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <MoneyCard title="Saldo previsto" value={saldoPrevisto} variant="warning" />
-        </Grid>
-      </Grid>
-
       <VirtualizedTable
-        rows={filteredItems}
+        rows={items}
         columns={columns}
         loading={loading}
         emptyTitle="Nenhuma movimentação"

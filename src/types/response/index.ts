@@ -97,6 +97,16 @@ export interface CashFlowResponse {
   updatedAt: string;
 }
 
+export interface CashFlowSummaryResponse {
+  saldoAtual: number;
+  saldoPrevisto: number;
+}
+
+export interface CashFlowListResponse {
+  items: CashFlowResponse[];
+  summary: CashFlowSummaryResponse;
+}
+
 export interface FixedExpenseResponse {
   id: number;
   description: string;

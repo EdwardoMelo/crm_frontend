@@ -77,6 +77,14 @@ export interface CreateCashFlowRequest {
 
 export type UpdateCashFlowRequest = Partial<CreateCashFlowRequest>;
 
+export interface CashFlowListFilters {
+  tipo?: import('../enums').CashFlowType;
+  status?: import('../enums').CashFlowStatus;
+  sourceType?: import('../enums').CashFlowSourceType;
+  periodStart?: string;
+  periodEnd?: string;
+}
+
 export interface CreateFixedExpenseRequest {
   description: string;
   amount: number;
