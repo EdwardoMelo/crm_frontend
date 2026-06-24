@@ -5,6 +5,7 @@ import cashFlowReducer from './slices/cashflow/cashFlowSlice';
 import clientReducer from './slices/client/clientSlice';
 import dashboardReducer from './slices/dashboard/dashboardSlice';
 import employeeReducer from './slices/employee/employeeSlice';
+import impersonationReducer from './slices/impersonation/impersonationSlice';
 import layoutReducer from './slices/layout/layoutSlice';
 import notificationReducer from './slices/notification/notificationSlice';
 import projectReducer from './slices/project/projectSlice';
@@ -12,6 +13,7 @@ import projectReducer from './slices/project/projectSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    impersonation: impersonationReducer,
     client: clientReducer,
     employee: employeeReducer,
     budget: budgetReducer,

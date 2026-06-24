@@ -13,13 +13,16 @@ import { loginSchema, type LoginFormData } from '@components/forms/schemas';
 import { login } from '@store/slices/auth/authThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
+import { getDefaultAppPath } from '@utils/authRouting';
 import { useForm } from 'react-hook-form';
-import { Link as RouterLink, Navigate, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { token, loading, error } = useAppSelector((state) => state.auth);
+  const { token, user, initialized, loading, error } = useAppSelector((state) => state.auth);
+  const { active: impersonating } = useAppSelector((state) => state.impersonation);
   const registered = searchParams.get('registered') === '1';
 
   const {
@@ -31,14 +34,15 @@ export function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
 
-  if (token) {
-    return <Navigate to="/dashboard" replace />;
+  if (token && initialized && user) {
+    return <Navigate to={getDefaultAppPath(user, !!impersonating)} replace />;
   }
 
   const onSubmit = async (data: LoginFormData) => {
     const result = await dispatch(login(data));
     if (login.fulfilled.match(result)) {
       dispatch(showNotification({ message: 'Login realizado com sucesso', severity: 'success' }));
+      navigate(getDefaultAppPath(result.payload.user, false));
     }
   };
 

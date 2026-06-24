@@ -103,6 +103,39 @@ export interface DashboardSummaryResponse {
   projetosAtivos: number;
 }
 
+export interface AdminTenantRow {
+  id: number;
+  nome: string;
+  slug: string;
+  tipo: 'PESSOA_FISICA' | 'EMPRESA';
+  ativo: boolean;
+  createdAt: string;
+  totalUsuarios: number;
+  totalClientes: number;
+}
+
+export interface AdminTopTenantRow {
+  id: number;
+  nome: string;
+  slug: string;
+  totalClientes: number;
+}
+
+export interface AdminDashboardSummary {
+  totalTenants: number;
+  tenantsAtivos: number;
+  tenantsInativos: number;
+  totalUsuarios: number;
+  tenantsUltimos30Dias: number;
+  usuariosUltimos30Dias: number;
+  tenantsPorTipo: Record<'PESSOA_FISICA' | 'EMPRESA', number>;
+  totalClientes: number;
+  totalProjetos: number;
+  totalOrcamentos: number;
+  totalMovimentacoes: number;
+  topTenantsPorClientes: AdminTopTenantRow[];
+}
+
 export interface AuthResponse {
   accessToken: string;
   user: AuthUser;

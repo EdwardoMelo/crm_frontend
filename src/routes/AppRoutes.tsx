@@ -1,4 +1,7 @@
+import { AdminLayout } from '@layouts/AdminLayout/AdminLayout';
 import { MainLayout } from '@layouts/MainLayout/MainLayout';
+import { AdminDashboardPage } from '@pages/Admin/AdminDashboardPage';
+import { AdminTenantsPage } from '@pages/Admin/AdminTenantsPage';
 import { BudgetsPage } from '@pages/Budgets/BudgetsPage';
 import { CashFlowPage } from '@pages/CashFlow/CashFlowPage';
 import { ClientsPage } from '@pages/Clients/ClientsPage';
@@ -15,6 +18,8 @@ import {
   GuestOnlyRoute,
   ProtectedRoute,
   PublicHomeRoute,
+  SystemAdminRoute,
+  TenantAppRoute,
 } from '@routes/ProtectedRoute';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
@@ -49,7 +54,21 @@ export function AppRoutes() {
         <Route
           element={
             <ProtectedRoute>
-              <MainLayout />
+              <SystemAdminRoute>
+                <AdminLayout />
+              </SystemAdminRoute>
+            </ProtectedRoute>
+          }
+        >
+          <Route path="admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="admin/tenants" element={<AdminTenantsPage />} />
+        </Route>
+        <Route
+          element={
+            <ProtectedRoute>
+              <TenantAppRoute>
+                <MainLayout />
+              </TenantAppRoute>
             </ProtectedRoute>
           }
         >

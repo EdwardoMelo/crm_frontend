@@ -19,4 +19,4 @@ export type CashFlowType = 'ENTRADA' | 'SAIDA';
 
 export type CashFlowStatus = 'PENDENTE' | 'PAGO' | 'CANCELADO';
 
-export type UserRole = 'ADMIN' | 'USUARIO';
+export type UserRole = 'ADMIN' | 'USUARIO' | 'SYSTEM_ADMIN';

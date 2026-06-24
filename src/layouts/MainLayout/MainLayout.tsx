@@ -1,4 +1,5 @@
 import { Box, CssBaseline, Drawer, useMediaQuery, useTheme } from '@mui/material';
+import { ImpersonationBanner } from '@components/layout/ImpersonationBanner';
 import { Header } from '@components/layout/Header';
 import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH, Sidebar } from '@components/layout/Sidebar';
 import { setMobileDrawerOpen } from '@store/slices/layout/layoutSlice';
@@ -47,6 +48,7 @@ export function MainLayout() {
 
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Header />
+        <ImpersonationBanner />
         <Box
           component="main"
           sx={{
