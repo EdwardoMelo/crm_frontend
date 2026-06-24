@@ -1,10 +1,12 @@
 import { Box, Card, CardContent, Typography } from '@mui/material';
 import { formatCurrency } from '@utils/index';
+import { CardMetricTooltip } from './CardMetricTooltip';
 
 interface MoneyCardProps {
   title: string;
   value: number;
   variant?: 'default' | 'success' | 'error' | 'warning';
+  tooltip?: string;
 }
 
 const variantColors = {
@@ -14,15 +16,18 @@ const variantColors = {
   warning: { bg: 'warning.light', color: 'warning.dark' },
 };
 
-export function MoneyCard({ title, value, variant = 'default' }: MoneyCardProps) {
+export function MoneyCard({ title, value, variant = 'default', tooltip }: MoneyCardProps) {
   const colors = variantColors[variant];
 
   return (
     <Card>
       <CardContent>
-        <Typography variant="overline" color="text.secondary">
-          {title}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Typography variant="overline" color="text.secondary">
+            {title}
+          </Typography>
+          {tooltip ? <CardMetricTooltip text={tooltip} /> : null}
+        </Box>
         <Box
           sx={{
             mt: 1,

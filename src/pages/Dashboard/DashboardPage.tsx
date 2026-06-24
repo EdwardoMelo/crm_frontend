@@ -11,6 +11,7 @@ import { fetchDashboardSummary } from '@store/slices/dashboard/dashboardThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { formatCurrency } from '@utils/index';
+import { dashboardCardTooltips } from '@utils/dashboardCardTooltips';
 import { useEffect } from 'react';
 
 export function DashboardPage() {
@@ -46,33 +47,59 @@ export function DashboardPage() {
         <>
           <Grid container spacing={2} sx={{ mb: 3 }}>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <MoneyCard title="Receita do mês" value={summary.receitaMes} variant="success" />
+              <MoneyCard
+                title="Receita do mês"
+                value={summary.receitaMes}
+                variant="success"
+                tooltip={dashboardCardTooltips.receitaMes}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <MoneyCard title="Despesas do mês" value={summary.despesaMes} variant="error" />
+              <MoneyCard
+                title="Despesas do mês"
+                value={summary.despesaMes}
+                variant="error"
+                tooltip={dashboardCardTooltips.despesaMes}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <MoneyCard title="Lucro do mês" value={summary.lucroMes} />
+              <MoneyCard
+                title="Lucro do mês"
+                value={summary.lucroMes}
+                tooltip={dashboardCardTooltips.lucroMes}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
               <StatCard
-                title="Contas a receber"
+                title="Contas a receber do mês"
                 value={formatCurrency(summary.contasReceber)}
                 icon={<TrendingUpIcon />}
+                tooltip={dashboardCardTooltips.contasReceber}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
               <StatCard
-                title="Contas a pagar"
+                title="Contas a pagar do mês"
                 value={formatCurrency(summary.contasPagar)}
                 icon={<TrendingDownIcon />}
+                tooltip={dashboardCardTooltips.contasPagar}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <StatCard title="Clientes ativos" value={summary.clientesAtivos} icon={<GroupsIcon />} />
+              <StatCard
+                title="Clientes ativos"
+                value={summary.clientesAtivos}
+                icon={<GroupsIcon />}
+                tooltip={dashboardCardTooltips.clientesAtivos}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-              <StatCard title="Projetos ativos" value={summary.projetosAtivos} icon={<WorkIcon />} />
+              <StatCard
+                title="Projetos ativos"
+                value={summary.projetosAtivos}
+                icon={<WorkIcon />}
+                tooltip={dashboardCardTooltips.projetosAtivos}
+              />
             </Grid>
           </Grid>
 
