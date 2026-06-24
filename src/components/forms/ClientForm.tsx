@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, DialogActions, DialogContent, Grid, TextField } from '@mui/material';
+import { Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { FormTextField } from '@components/forms/fields';
 import { clientSchema, type ClientFormData } from '@components/forms/schemas';
 import type { ClientResponse } from '@app-types/response';
 import { useForm } from 'react-hook-form';
@@ -30,41 +31,45 @@ export function ClientForm({ defaultValues, loading, onSubmit, onCancel }: Clien
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Nome"
-              fullWidth
               {...register('nome')}
               error={!!errors.nome}
               helperText={errors.nome?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="E-mail"
-              fullWidth
+              type="email"
               {...register('email')}
               error={!!errors.email}
               helperText={errors.email?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Telefone" fullWidth {...register('telefone')} />
+            <FormTextField label="Telefone" {...register('telefone')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Empresa" fullWidth {...register('empresa')} />
+            <FormTextField label="Empresa" {...register('empresa')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Documento" fullWidth {...register('documento')} />
+            <FormTextField label="Documento" {...register('documento')} />
           </Grid>
           <Grid size={12}>
-            <TextField label="Observações" fullWidth multiline rows={3} {...register('observacoes')} />
+            <FormTextField
+              label="Observações"
+              multiline
+              minRows={3}
+              {...register('observacoes')}
+            />
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onCancel} disabled={loading}>
           Cancelar
         </Button>

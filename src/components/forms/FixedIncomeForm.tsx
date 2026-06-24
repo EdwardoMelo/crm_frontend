@@ -2,16 +2,10 @@ import {
   Button,
   DialogActions,
   DialogContent,
-  FormControl,
-  FormControlLabel,
   Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  Switch,
-  TextField,
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { FormSelect, FormSwitch, FormTextField } from '@components/forms/fields';
 import { fixedIncomeSchema, type FixedIncomeFormData } from '@components/forms/schemas';
 import type { FixedIncomeResponse } from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
@@ -78,133 +72,105 @@ export function FixedIncomeForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={12}>
-            <TextField
+            <FormTextField
               label="Descrição"
-              fullWidth
               {...register('description')}
               error={!!errors.description}
               helperText={errors.description?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Valor mensal"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('amount', { valueAsNumber: true })}
               error={!!errors.amount}
               helperText={errors.amount?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Dia de vencimento"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { min: 1, max: 31 } }}
+              inputProps={{ min: 1, max: 31 }}
               {...register('dueDayOfMonth', { valueAsNumber: true })}
               error={!!errors.dueDayOfMonth}
               helperText={errors.dueDayOfMonth?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Início da vigência"
               type="date"
-              fullWidth
               disabled={isEdit}
-              slotProps={{ inputLabel: { shrink: true } }}
               {...register('startsOn')}
               error={!!errors.startsOn}
               helperText={errors.startsOn?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Fim da vigência"
               type="date"
-              fullWidth
               disabled={isEdit}
-              slotProps={{ inputLabel: { shrink: true } }}
               {...register('endsOn')}
               error={!!errors.endsOn}
               helperText={errors.endsOn?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>Cliente</InputLabel>
-              <Controller
-                name="clientId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    label="Cliente"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {clients.map((c) => (
-                      <MenuItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="clientId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Cliente"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={clients.map((c) => ({ value: c.id, label: c.nome }))}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>Projeto</InputLabel>
-              <Controller
-                name="projectId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    label="Projeto"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {projects.map((p) => (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.titulo}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="projectId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Projeto"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={projects.map((p) => ({ value: p.id, label: p.titulo }))}
+                />
+              )}
+            />
           </Grid>
           <Grid size={12}>
-            <TextField label="Categoria" fullWidth {...register('category')} />
+            <FormTextField label="Categoria" {...register('category')} />
           </Grid>
           <Grid size={12}>
             <Controller
               name="active"
               control={control}
               render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch checked={field.value ?? true} onChange={field.onChange} />}
+                <FormSwitch
                   label="Ativo"
+                  checked={field.value ?? true}
+                  onChange={field.onChange}
                 />
               )}
             />
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onClose}>Cancelar</Button>
         <Button type="submit" variant="contained" disabled={saving}>
           Salvar

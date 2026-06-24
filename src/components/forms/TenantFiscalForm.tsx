@@ -1,17 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Card, CardContent, Grid, Typography } from '@mui/material';
+import { FormSelect, FormTextField } from '@components/forms/fields';
 import { tenantFiscalSchema, type TenantFiscalFormData } from '@components/forms/schemas';
 import type { TenantFiscalInfoResponse } from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
@@ -74,11 +63,10 @@ export function TenantFiscalForm({ defaultValues, loading, onSubmit }: TenantFis
           <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
             Identificação
           </Typography>
-          <Grid container spacing={2}>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 6 }}>
-              <TextField
+              <FormTextField
                 label="Razão social"
-                fullWidth
                 required
                 {...register('razaoSocial')}
                 error={!!errors.razaoSocial}
@@ -86,12 +74,11 @@ export function TenantFiscalForm({ defaultValues, loading, onSubmit }: TenantFis
               />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <TextField label="Nome fantasia" fullWidth {...register('nomeFantasia')} />
+              <FormTextField label="Nome fantasia" {...register('nomeFantasia')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
+              <FormTextField
                 label="CNPJ"
-                fullWidth
                 required
                 placeholder="Somente números"
                 {...register('cnpj')}
@@ -100,51 +87,44 @@ export function TenantFiscalForm({ defaultValues, loading, onSubmit }: TenantFis
               />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Inscrição estadual" fullWidth {...register('inscricaoEstadual')} />
+              <FormTextField label="Inscrição estadual" {...register('inscricaoEstadual')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Inscrição municipal" fullWidth {...register('inscricaoMunicipal')} />
+              <FormTextField label="Inscrição municipal" {...register('inscricaoMunicipal')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
               <Controller
                 name="regimeTributario"
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Regime tributário</InputLabel>
-                    <Select {...field} label="Regime tributário" value={field.value ?? ''}>
-                      <MenuItem value="">
-                        <em>Selecione</em>
-                      </MenuItem>
-                      {regimeOptions.map((opt) => (
-                        <MenuItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+                  <FormSelect
+                    label="Regime tributário"
+                    value={field.value || undefined}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    emptyOption="Selecione"
+                    options={regimeOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
+                  />
                 )}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
+              <FormTextField
                 label="CNAE principal"
-                fullWidth
                 placeholder="Ex: 6201501"
                 {...register('cnaePrincipal')}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
+              <FormTextField
                 label="E-mail fiscal"
-                fullWidth
+                type="email"
                 {...register('emailFiscal')}
                 error={!!errors.emailFiscal}
                 helperText={errors.emailFiscal?.message}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Telefone" fullWidth {...register('telefone')} />
+              <FormTextField label="Telefone" {...register('telefone')} />
             </Grid>
           </Grid>
         </CardContent>
@@ -155,23 +135,22 @@ export function TenantFiscalForm({ defaultValues, loading, onSubmit }: TenantFis
           <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
             Endereço fiscal
           </Typography>
-          <Grid container spacing={2}>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 8 }}>
-              <TextField label="Logradouro" fullWidth {...register('logradouro')} />
+              <FormTextField label="Logradouro" {...register('logradouro')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Número" fullWidth {...register('numero')} />
+              <FormTextField label="Número" {...register('numero')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Complemento" fullWidth {...register('complemento')} />
+              <FormTextField label="Complemento" {...register('complemento')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField label="Bairro" fullWidth {...register('bairro')} />
+              <FormTextField label="Bairro" {...register('bairro')} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
+              <FormTextField
                 label="CEP"
-                fullWidth
                 placeholder="Somente números"
                 {...register('cep')}
                 error={!!errors.cep}
@@ -179,33 +158,28 @@ export function TenantFiscalForm({ defaultValues, loading, onSubmit }: TenantFis
               />
             </Grid>
             <Grid size={{ xs: 12, md: 5 }}>
-              <TextField label="Cidade" fullWidth {...register('cidade')} />
+              <FormTextField label="Cidade" {...register('cidade')} />
             </Grid>
             <Grid size={{ xs: 12, md: 3 }}>
               <Controller
                 name="uf"
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth error={!!errors.uf}>
-                    <InputLabel>UF</InputLabel>
-                    <Select {...field} label="UF" value={field.value ?? ''}>
-                      <MenuItem value="">
-                        <em>UF</em>
-                      </MenuItem>
-                      {UF_OPTIONS.map((uf) => (
-                        <MenuItem key={uf} value={uf}>
-                          {uf}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+                  <FormSelect
+                    label="UF"
+                    value={field.value || undefined}
+                    onChange={(value) => field.onChange(value ?? '')}
+                    emptyOption="UF"
+                    options={UF_OPTIONS.map((uf) => ({ value: uf, label: uf }))}
+                    error={!!errors.uf}
+                    helperText={errors.uf?.message}
+                  />
                 )}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField
+              <FormTextField
                 label="Código IBGE do município"
-                fullWidth
                 placeholder="7 dígitos"
                 {...register('codigoIbgeMunicipio')}
                 error={!!errors.codigoIbgeMunicipio}

@@ -2,20 +2,20 @@ import {
   Button,
   DialogActions,
   DialogContent,
-  FormControl,
   Grid,
-  InputLabel,
-  MenuItem,
-  Select,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  FormSegmentedControl,
+  FormSelect,
+  FormTextField,
+} from '@components/forms/fields';
 import { installmentPlanSchema, type InstallmentPlanFormData } from '@components/forms/schemas';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { calculateInstallmentPreviews } from '@utils/installmentCalculation';
@@ -30,6 +30,11 @@ interface InstallmentPlanFormProps {
   onSubmit: (data: InstallmentPlanFormData) => void;
   onClose: () => void;
 }
+
+const typeOptions = [
+  { value: 'ENTRADA' as const, label: cashFlowTypeLabels.ENTRADA },
+  { value: 'SAIDA' as const, label: cashFlowTypeLabels.SAIDA },
+];
 
 export function InstallmentPlanForm({
   saving,
@@ -75,12 +80,11 @@ export function InstallmentPlanForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={12}>
-            <TextField
+            <FormTextField
               label="Descrição"
-              fullWidth
               {...register('description')}
               error={!!errors.description}
               helperText={errors.description?.message}
@@ -91,54 +95,48 @@ export function InstallmentPlanForm({
               name="type"
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>Tipo</InputLabel>
-                  <Select label="Tipo" value={field.value} onChange={field.onChange}>
-                    <MenuItem value="ENTRADA">{cashFlowTypeLabels.ENTRADA}</MenuItem>
-                    <MenuItem value="SAIDA">{cashFlowTypeLabels.SAIDA}</MenuItem>
-                  </Select>
-                </FormControl>
+                <FormSegmentedControl
+                  label="Tipo"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={typeOptions}
+                />
               )}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Valor total"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('totalAmount', { valueAsNumber: true })}
               error={!!errors.totalAmount}
               helperText={errors.totalAmount?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField
+            <FormTextField
               label="Parcelas"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { min: 1 } }}
+              inputProps={{ min: 1 }}
               {...register('installmentCount', { valueAsNumber: true })}
               error={!!errors.installmentCount}
               helperText={errors.installmentCount?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField
+            <FormTextField
               label="Juros (%)"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('interestRatePercent', { valueAsNumber: true })}
               helperText="Opcional"
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField
+            <FormTextField
               label="Primeiro vencimento"
               type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
               {...register('firstDueDate')}
               error={!!errors.firstDueDate}
               helperText={errors.firstDueDate?.message}
@@ -149,24 +147,13 @@ export function InstallmentPlanForm({
               name="clientId"
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>Cliente</InputLabel>
-                  <Select
-                    label="Cliente"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {clients.map((c) => (
-                      <MenuItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <FormSelect
+                  label="Cliente"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={clients.map((c) => ({ value: c.id, label: c.nome }))}
+                />
               )}
             />
           </Grid>
@@ -175,24 +162,13 @@ export function InstallmentPlanForm({
               name="projectId"
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth>
-                  <InputLabel>Projeto</InputLabel>
-                  <Select
-                    label="Projeto"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {projects.map((p) => (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.titulo}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <FormSelect
+                  label="Projeto"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={projects.map((p) => ({ value: p.id, label: p.titulo }))}
+                />
               )}
             />
           </Grid>
@@ -223,7 +199,7 @@ export function InstallmentPlanForm({
           )}
         </Grid>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onClose}>Cancelar</Button>
         <Button type="submit" variant="contained" disabled={saving || previews.length === 0}>
           Criar parcelamento

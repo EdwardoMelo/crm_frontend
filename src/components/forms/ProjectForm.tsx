@@ -1,15 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Button,
-  DialogActions,
-  DialogContent,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { FormSelect, FormTextField } from '@components/forms/fields';
 import { projectSchema, type ProjectFormData } from '@components/forms/schemas';
 import type { ClientResponse, ProjectResponse } from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
@@ -21,6 +12,14 @@ interface ProjectFormProps {
   onSubmit: (data: ProjectFormData) => void;
   onCancel: () => void;
 }
+
+const statusOptions = [
+  { value: 'PLANEJADO' as const, label: 'Planejado' },
+  { value: 'EM_ANDAMENTO' as const, label: 'Em andamento' },
+  { value: 'PAUSADO' as const, label: 'Pausado' },
+  { value: 'CONCLUIDO' as const, label: 'Concluído' },
+  { value: 'CANCELADO' as const, label: 'Cancelado' },
+];
 
 export function ProjectForm({ clients, defaultValues, loading, onSubmit, onCancel }: ProjectFormProps) {
   const {
@@ -44,88 +43,68 @@ export function ProjectForm({ clients, defaultValues, loading, onSubmit, onCance
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.clienteId}>
-              <InputLabel>Cliente</InputLabel>
-              <Controller
-                name="clienteId"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Cliente" value={field.value ?? ''}>
-                    {clients.map((c) => (
-                      <MenuItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="clienteId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Cliente"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={clients.map((c) => ({ value: c.id, label: c.nome }))}
+                  error={!!errors.clienteId}
+                  helperText={errors.clienteId?.message}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Título"
-              fullWidth
               {...register('titulo')}
               error={!!errors.titulo}
               helperText={errors.titulo?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Valor total"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('valorTotal', { valueAsNumber: true })}
               error={!!errors.valorTotal}
               helperText={errors.valorTotal?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>Status</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Status">
-                    <MenuItem value="PLANEJADO">Planejado</MenuItem>
-                    <MenuItem value="EM_ANDAMENTO">Em andamento</MenuItem>
-                    <MenuItem value="PAUSADO">Pausado</MenuItem>
-                    <MenuItem value="CONCLUIDO">Concluído</MenuItem>
-                    <MenuItem value="CANCELADO">Cancelado</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              label="Data início"
-              type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-              {...register('dataInicio')}
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Status"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={statusOptions}
+                />
+              )}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              label="Previsão de término"
-              type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-              {...register('dataFimPrevista')}
-            />
+            <FormTextField label="Data início" type="date" {...register('dataInicio')} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <FormTextField label="Previsão de término" type="date" {...register('dataFimPrevista')} />
           </Grid>
           <Grid size={12}>
-            <TextField label="Descrição" fullWidth multiline rows={3} {...register('descricao')} />
+            <FormTextField label="Descrição" multiline minRows={3} {...register('descricao')} />
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onCancel} disabled={loading}>
           Cancelar
         </Button>

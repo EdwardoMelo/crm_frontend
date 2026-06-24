@@ -6,9 +6,10 @@ import {
   Card,
   CardContent,
   Link,
-  TextField,
+  Stack,
   Typography,
 } from '@mui/material';
+import { FormTextField } from '@components/forms/fields';
 import { loginSchema, type LoginFormData } from '@components/forms/schemas';
 import { login } from '@store/slices/auth/authThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
@@ -79,19 +80,17 @@ export function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <TextField
+            <Stack spacing={2.5}>
+              <FormTextField
                 label="E-mail"
                 type="email"
-                fullWidth
                 {...register('email')}
                 error={!!errors.email}
                 helperText={errors.email?.message}
               />
-              <TextField
+              <FormTextField
                 label="Senha"
                 type="password"
-                fullWidth
                 {...register('password')}
                 error={!!errors.password}
                 helperText={errors.password?.message}
@@ -99,7 +98,7 @@ export function LoginPage() {
               <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
                 {loading ? 'Entrando...' : 'Entrar'}
               </Button>
-            </Box>
+            </Stack>
           </form>
 
           <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>

@@ -3,10 +3,10 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  TextField,
   Typography,
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { FormTextField } from '@components/forms/fields';
 import { renewFixedItemSchema, type RenewFixedItemFormData } from '@components/forms/schemas';
 import type { FixedExpenseResponse, FixedIncomeResponse } from '@app-types/response';
 import { useForm } from 'react-hook-form';
@@ -62,51 +62,45 @@ export function RenewFixedItemDialog({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
+      <DialogContent sx={{ pt: 1 }}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Renovação de <strong>{item.description}</strong>. Um novo contrato será criado e novos
           lançamentos serão gerados no fluxo de caixa.
         </Typography>
-        <Grid container spacing={2}>
+        <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Início da vigência"
               type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
               {...register('startsOn')}
               error={!!errors.startsOn}
               helperText={errors.startsOn?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Fim da vigência"
               type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
               {...register('endsOn')}
               error={!!errors.endsOn}
               helperText={errors.endsOn?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Valor mensal"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('amount', { valueAsNumber: true })}
               error={!!errors.amount}
               helperText={errors.amount?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Dia de vencimento"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { min: 1, max: 31 } }}
+              inputProps={{ min: 1, max: 31 }}
               {...register('dueDayOfMonth', { valueAsNumber: true })}
               error={!!errors.dueDayOfMonth}
               helperText={errors.dueDayOfMonth?.message}
@@ -114,7 +108,7 @@ export function RenewFixedItemDialog({
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onClose}>Cancelar</Button>
         <Button type="submit" variant="contained" disabled={saving}>
           Renovar

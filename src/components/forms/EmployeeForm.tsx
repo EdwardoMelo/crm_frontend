@@ -1,17 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import {
-  Button,
-  DialogActions,
-  DialogContent,
-  FormControl,
-  FormControlLabel,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  Switch,
-  TextField,
-} from '@mui/material';
+  FormSegmentedControl,
+  FormSwitch,
+  FormTextField,
+} from '@components/forms/fields';
 import { employeeSchema, type EmployeeFormData } from '@components/forms/schemas';
 import type { EmployeeResponse } from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
@@ -22,6 +15,13 @@ interface EmployeeFormProps {
   onSubmit: (data: EmployeeFormData) => void;
   onCancel: () => void;
 }
+
+const contractTypeOptions = [
+  { value: 'CLT' as const, label: 'CLT' },
+  { value: 'PJ' as const, label: 'PJ' },
+  { value: 'FREELANCER' as const, label: 'Freelancer' },
+  { value: 'PARCEIRO' as const, label: 'Parceiro' },
+];
 
 export function EmployeeForm({ defaultValues, loading, onSubmit, onCancel }: EmployeeFormProps) {
   const {
@@ -44,55 +44,52 @@ export function EmployeeForm({ defaultValues, loading, onSubmit, onCancel }: Emp
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Nome"
-              fullWidth
               {...register('nome')}
               error={!!errors.nome}
               helperText={errors.nome?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="E-mail"
-              fullWidth
+              type="email"
               {...register('email')}
               error={!!errors.email}
               helperText={errors.email?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Telefone" fullWidth {...register('telefone')} />
+            <FormTextField label="Telefone" {...register('telefone')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField label="Cargo" fullWidth {...register('cargo')} />
+            <FormTextField label="Cargo" {...register('cargo')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.tipoContratacao}>
-              <InputLabel>Tipo de contratação</InputLabel>
-              <Controller
-                name="tipoContratacao"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Tipo de contratação">
-                    <MenuItem value="CLT">CLT</MenuItem>
-                    <MenuItem value="PJ">PJ</MenuItem>
-                    <MenuItem value="FREELANCER">Freelancer</MenuItem>
-                    <MenuItem value="PARCEIRO">Parceiro</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="tipoContratacao"
+              control={control}
+              render={({ field }) => (
+                <FormSegmentedControl
+                  label="Tipo de contratação"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={contractTypeOptions}
+                  error={!!errors.tipoContratacao}
+                  helperText={errors.tipoContratacao?.message}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <FormTextField
               label="Salário base"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('salarioBase', { valueAsNumber: true })}
               error={!!errors.salarioBase}
               helperText={errors.salarioBase?.message}
@@ -103,16 +100,17 @@ export function EmployeeForm({ defaultValues, loading, onSubmit, onCancel }: Emp
               name="ativo"
               control={control}
               render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch checked={field.value ?? true} onChange={field.onChange} />}
+                <FormSwitch
                   label="Ativo"
+                  checked={field.value ?? true}
+                  onChange={field.onChange}
                 />
               )}
             />
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onCancel} disabled={loading}>
           Cancelar
         </Button>

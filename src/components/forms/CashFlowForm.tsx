@@ -6,16 +6,16 @@ import {
   Button,
   DialogActions,
   DialogContent,
-  FormControl,
   Grid,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
+import {
+  FormSegmentedControl,
+  FormSelect,
+  FormTextField,
+} from '@components/forms/fields';
 import { cashFlowSchema, type CashFlowFormData } from '@components/forms/schemas';
 import { formatFileSize, getFileIcon } from '@components/files/fileUtils';
 import type {
@@ -47,6 +47,17 @@ interface CashFlowFormProps {
   onSubmit: (data: CashFlowFormData, invoice?: CashFlowInvoiceAction) => void;
   onCancel: () => void;
 }
+
+const typeOptions = [
+  { value: 'ENTRADA' as const, label: 'Entrada' },
+  { value: 'SAIDA' as const, label: 'Saída' },
+];
+
+const statusOptions = [
+  { value: 'PENDENTE' as const, label: 'Pendente' },
+  { value: 'PAGO' as const, label: 'Pago' },
+  { value: 'CANCELADO' as const, label: 'Cancelado' },
+];
 
 export function CashFlowForm({
   clients,
@@ -105,68 +116,59 @@ export function CashFlowForm({
         ),
       )}
     >
-      <DialogContent>
-        <Grid container spacing={2}>
+      <DialogContent sx={{ pt: 1 }}>
+        <Grid container spacing={2.5}>
           <Grid size={12}>
-            <TextField
+            <FormTextField
               label="Descrição"
-              fullWidth
               {...register('descricao')}
               error={!!errors.descricao}
               helperText={errors.descricao?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField
+            <FormTextField
               label="Valor"
               type="number"
-              fullWidth
-              slotProps={{ htmlInput: { step: '0.01', min: 0 } }}
+              inputProps={{ step: '0.01', min: 0 }}
               {...register('valor', { valueAsNumber: true })}
               error={!!errors.valor}
               helperText={errors.valor?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth error={!!errors.tipo}>
-              <InputLabel>Tipo</InputLabel>
-              <Controller
-                name="tipo"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Tipo">
-                    <MenuItem value="ENTRADA">Entrada</MenuItem>
-                    <MenuItem value="SAIDA">Saída</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="tipo"
+              control={control}
+              render={({ field }) => (
+                <FormSegmentedControl
+                  label="Tipo"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={typeOptions}
+                  error={!!errors.tipo}
+                  helperText={errors.tipo?.message}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel>Status</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Status">
-                    <MenuItem value="PENDENTE">Pendente</MenuItem>
-                    <MenuItem value="PAGO">Pago</MenuItem>
-                    <MenuItem value="CANCELADO">Cancelado</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <FormSegmentedControl
+                  label="Status"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={statusOptions}
+                />
+              )}
+            />
           </Grid>
           <input type="hidden" {...register('dataCompetencia')} />
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              label="Data pagamento"
-              type="date"
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-              {...register('dataPagamento')}
-            />
+            <FormTextField label="Data pagamento" type="date" {...register('dataPagamento')} />
           </Grid>
           <Grid size={12}>
             <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: '0.06em' }}>
@@ -240,92 +242,56 @@ export function CashFlowForm({
             </Box>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField label="Categoria" fullWidth {...register('categoria')} />
+            <FormTextField label="Categoria" {...register('categoria')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel>Projeto</InputLabel>
-              <Controller
-                name="projectId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Projeto"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {projects.map((p) => (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.titulo}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="projectId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Projeto"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={projects.map((p) => ({ value: p.id, label: p.titulo }))}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel>Cliente</InputLabel>
-              <Controller
-                name="clientId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Cliente"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {clients.map((c) => (
-                      <MenuItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="clientId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Cliente"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={clients.map((c) => ({ value: c.id, label: c.nome }))}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel>Funcionário</InputLabel>
-              <Controller
-                name="employeeId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Funcionário"
-                    value={field.value ?? ''}
-                    onChange={(e) => {
-                      const raw = String(e.target.value);
-                      field.onChange(raw === '' ? undefined : Number(raw));
-                    }}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {employees.map((e) => (
-                      <MenuItem key={e.id} value={e.id}>
-                        {e.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="employeeId"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Funcionário"
+                  value={field.value}
+                  onChange={field.onChange}
+                  emptyOption="Nenhum"
+                  options={employees.map((e) => ({ value: e.id, label: e.nome }))}
+                />
+              )}
+            />
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         <Button onClick={onCancel} disabled={loading}>
           Cancelar
         </Button>

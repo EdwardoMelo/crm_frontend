@@ -7,17 +7,20 @@ import {
   CardContent,
   Link,
   Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from '@mui/material';
+import { FormSegmentedControl, FormTextField } from '@components/forms/fields';
 import { signupSchema, type SignupFormData } from '@components/forms/schemas';
 import { AuthService } from '@services/AuthService';
 import { getErrorMessage } from '@utils/index';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
+
+const accountTypeOptions = [
+  { value: 'PESSOA_FISICA' as const, label: 'Pessoa física' },
+  { value: 'EMPRESA' as const, label: 'Empresa' },
+];
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -99,41 +102,34 @@ export function SignupPage() {
                 name="accountType"
                 control={control}
                 render={({ field }) => (
-                  <ToggleButtonGroup
-                    {...field}
-                    exclusive
-                    fullWidth
-                    onChange={(_, value) => value && field.onChange(value)}
-                    color="primary"
-                  >
-                    <ToggleButton value="PESSOA_FISICA">Pessoa física</ToggleButton>
-                    <ToggleButton value="EMPRESA">Empresa</ToggleButton>
-                  </ToggleButtonGroup>
+                  <FormSegmentedControl
+                    label="Tipo de conta"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={accountTypeOptions}
+                  />
                 )}
               />
 
               {accountType === 'EMPRESA' && (
-                <TextField
+                <FormTextField
                   label="Nome da empresa"
-                  fullWidth
                   {...register('nomeEmpresa')}
                   error={!!errors.nomeEmpresa}
                   helperText={errors.nomeEmpresa?.message}
                 />
               )}
 
-              <TextField
+              <FormTextField
                 label={accountType === 'EMPRESA' ? 'Seu nome (responsável)' : 'Nome completo'}
-                fullWidth
                 {...register('nome')}
                 error={!!errors.nome}
                 helperText={errors.nome?.message}
               />
 
-              <TextField
+              <FormTextField
                 label="E-mail de acesso"
                 type="email"
-                fullWidth
                 {...register('email')}
                 error={!!errors.email}
                 helperText={
@@ -142,19 +138,17 @@ export function SignupPage() {
                 }
               />
 
-              <TextField
+              <FormTextField
                 label="Senha"
                 type="password"
-                fullWidth
                 {...register('password')}
                 error={!!errors.password}
                 helperText={errors.password?.message ?? 'Mínimo de 8 caracteres'}
               />
 
-              <TextField
+              <FormTextField
                 label="Confirmar senha"
                 type="password"
-                fullWidth
                 {...register('confirmPassword')}
                 error={!!errors.confirmPassword}
                 helperText={errors.confirmPassword?.message}
