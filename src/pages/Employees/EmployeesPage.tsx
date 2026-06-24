@@ -4,10 +4,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import { Button, Dialog, DialogTitle, IconButton, Stack } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { EmployeeForm } from '@components/forms/EmployeeForm';
-import type { EmployeeFormData } from '@components/forms/schemas';
+import type { EmployeeFormData, FixedExpenseFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { SalaryFixedExpenseDialog } from '@components/dialogs/SalaryFixedExpenseDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { EmployeeDetailContent } from '@components/dialogs/details/EmployeeDetailContent';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
@@ -17,6 +18,7 @@ import {
   fetchEmployees,
   updateEmployee,
 } from '@store/slices/employee/employeeThunks';
+import { createFixedExpense } from '@store/slices/fixedExpense/fixedExpenseThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { EmployeeResponse } from '@app-types/response';
@@ -30,9 +32,12 @@ import { useEffect, useState } from 'react';
 export function EmployeesPage() {
   const dispatch = useAppDispatch();
   const { items, loading, saving } = useAppSelector((state) => state.employee);
+  const { saving: fixedExpenseSaving } = useAppSelector((state) => state.fixedExpense);
   const [formOpen, setFormOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [salaryFixedExpenseOpen, setSalaryFixedExpenseOpen] = useState(false);
+  const [newEmployeeWithSalary, setNewEmployeeWithSalary] = useState<EmployeeResponse | null>(null);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
   const [detailItem, setDetailItem] = useState<EmployeeResponse | null>(null);
   const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(employeeServerSort);
@@ -103,6 +108,32 @@ export function EmployeesPage() {
       dispatch(showNotification({ message: 'Funcionário salvo com sucesso', severity: 'success' }));
       setFormOpen(false);
       setSelected(null);
+
+      if (
+        createEmployee.fulfilled.match(result) &&
+        result.payload.salarioBase != null &&
+        result.payload.salarioBase > 0
+      ) {
+        setNewEmployeeWithSalary(result.payload);
+        setSalaryFixedExpenseOpen(true);
+      }
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
+  };
+
+  const handleSalaryFixedExpenseSubmit = async (data: FixedExpenseFormData) => {
+    const payload = {
+      ...data,
+      category: data.category || undefined,
+      employeeId: data.employeeId || undefined,
+    };
+    const result = await dispatch(createFixedExpense(payload));
+
+    if (createFixedExpense.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Despesa fixa de salário criada', severity: 'success' }));
+      setSalaryFixedExpenseOpen(false);
+      setNewEmployeeWithSalary(null);
     } else {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
     }
@@ -197,6 +228,17 @@ export function EmployeesPage() {
         loading={saving}
         onConfirm={handleDelete}
         onCancel={() => setDeleteOpen(false)}
+      />
+
+      <SalaryFixedExpenseDialog
+        open={salaryFixedExpenseOpen}
+        employee={newEmployeeWithSalary}
+        saving={fixedExpenseSaving}
+        onSubmit={handleSalaryFixedExpenseSubmit}
+        onClose={() => {
+          setSalaryFixedExpenseOpen(false);
+          setNewEmployeeWithSalary(null);
+        }}
       />
     </>
   );
