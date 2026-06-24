@@ -35,6 +35,8 @@ import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { ClientResponse } from '@app-types/response';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { formatCurrency, formatDate } from '@utils/index';
+import { clientServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useMemo, useState } from 'react';
 
 function conversionRate(orcado: number, vendido: number): string {
@@ -50,10 +52,11 @@ export function ClientsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<ClientResponse | null>(null);
   const [detailItem, setDetailItem] = useState<ClientResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(clientServerSort);
 
   useEffect(() => {
-    void dispatch(fetchClients());
-  }, [dispatch]);
+    void dispatch(fetchClients(sortParams));
+  }, [dispatch, sortParams]);
 
   const { maxOrcado, maxVendido, totalOrcado, totalVendido } = useMemo(() => {
     let maxO = 0;
@@ -151,7 +154,7 @@ export function ClientsPage() {
       dispatch(showNotification({ message: 'Cliente salvo com sucesso', severity: 'success' }));
       setFormOpen(false);
       setSelected(null);
-      void dispatch(fetchClients());
+      void dispatch(fetchClients(sortParams));
     } else {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
     }
@@ -232,6 +235,9 @@ export function ClientsPage() {
             rows={items}
             columns={columns}
             loading={loading}
+            sortingMode="server"
+            sortModel={sortModel}
+            onSortModelChange={handleSortModelChange}
             emptyTitle="Nenhum cliente cadastrado"
             emptyDescription="Comece adicionando seu primeiro cliente."
             height={560}

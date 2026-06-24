@@ -6,6 +6,12 @@ export {
   type FormSegmentedControlProps,
 } from './FormSegmentedControl';
 export { FormSwitch, type FormSwitchProps } from './FormSwitch';
+export { FormCategoryField, type FormCategoryFieldProps } from './FormCategoryField';
+export { FormVigencyPresetControl, type FormVigencyPresetControlProps } from './FormVigencyPresetControl';
+export {
+  FormInstallmentSchedulePresetControl,
+  type FormInstallmentSchedulePresetControlProps,
+} from './FormInstallmentSchedulePresetControl';
 export {
   formHelperSx,
   formInputSx,

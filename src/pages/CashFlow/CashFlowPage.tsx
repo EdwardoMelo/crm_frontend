@@ -17,7 +17,7 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridSortModel } from '@mui/x-data-grid';
 import { CashFlowForm, type CashFlowInvoiceAction } from '@components/forms/CashFlowForm';
 import type { CashFlowFormData } from '@components/forms/schemas';
 import { MoneyCard } from '@components/cards/MoneyCard';
@@ -53,9 +53,12 @@ import type { CashFlowResponse } from '@app-types/response';
 import type { CashFlowSourceType, CashFlowStatus, CashFlowType } from '@app-types/enums';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { formatCashFlowPeriodLabel } from '@utils/cashFlowPeriod';
+import { buildAllCategoryFilterOptions, buildCategoryOptions } from '@utils/cashFlowCategories';
+import { apiSortToGridModel, gridSortModelToApiFilters } from '@utils/cashFlowServerSort';
 import { cashFlowSourceTypeLabels, cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, getErrorMessage } from '@utils/index';
 import { CashFlowService } from '@services/CashFlowService';
+import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function CashFlowPage() {
@@ -75,8 +78,11 @@ export function CashFlowPage() {
     tipo: tipoFilter,
     status: statusFilter,
     sourceType: sourceFilter,
+    categoria: categoriaFilter,
     periodStart,
     periodEnd,
+    sortBy,
+    sortOrder,
   } = listFilters;
 
   const [formOpen, setFormOpen] = useState(false);
@@ -95,13 +101,39 @@ export function CashFlowPage() {
 
   const apiFilters = useMemo(() => toCashFlowApiFilters(listFilters), [listFilters]);
 
+  const sortModel = useMemo(
+    () => apiSortToGridModel(sortBy, sortOrder),
+    [sortBy, sortOrder],
+  );
+
+  const handleSortModelChange = useCallback(
+    (model: GridSortModel) => {
+      const nextSort = gridSortModelToApiFilters(model);
+      updateListFilters(nextSort);
+    },
+    [updateListFilters],
+  );
+
   const periodLabel = useMemo(
     () => formatCashFlowPeriodLabel(periodStart, periodEnd),
     [periodStart, periodEnd],
   );
 
   const hasAdvancedFilters =
-    tipoFilter !== 'ALL' || statusFilter !== 'ALL' || sourceFilter !== 'ALL';
+    tipoFilter !== 'ALL' ||
+    statusFilter !== 'ALL' ||
+    sourceFilter !== 'ALL' ||
+    categoriaFilter !== 'ALL';
+
+  const categoryFilterFlowType = tipoFilter !== 'ALL' ? tipoFilter : undefined;
+  const { tenantCategories: filterTenantCategories } = useCashFlowCategoryOptions(categoryFilterFlowType);
+
+  const categoryFilterOptions = useMemo(() => {
+    if (categoryFilterFlowType) {
+      return buildCategoryOptions(categoryFilterFlowType, filterTenantCategories);
+    }
+    return buildAllCategoryFilterOptions(filterTenantCategories);
+  }, [categoryFilterFlowType, filterTenantCategories]);
 
   const hasPeriodFilter = periodStart !== null || periodEnd !== null;
 
@@ -144,6 +176,7 @@ export function CashFlowPage() {
       field: 'tipo',
       headerName: 'Tipo',
       width: 110,
+      sortable: false,
       renderCell: ({ value }) => (
         <StatusChip label={cashFlowTypeLabels[value as keyof typeof cashFlowTypeLabels]} />
       ),
@@ -152,6 +185,7 @@ export function CashFlowPage() {
       field: 'status',
       headerName: 'Status',
       width: 120,
+      sortable: false,
       renderCell: ({ value }) => (
         <StatusChip
           label={cashFlowStatusLabels[value as keyof typeof cashFlowStatusLabels]}
@@ -163,18 +197,36 @@ export function CashFlowPage() {
       field: 'sourceType',
       headerName: 'Origem',
       width: 130,
+      sortable: false,
       renderCell: ({ value }) => (
         <StatusChip
           label={cashFlowSourceTypeLabels[value as keyof typeof cashFlowSourceTypeLabels]}
         />
       ),
     },
-    { field: 'categoria', headerName: 'Categoria', width: 130 },
+    { field: 'categoria', headerName: 'Categoria', width: 160, sortable: false, valueFormatter: (v) => (v as string | null) ?? '—' },
+    {
+      field: 'effectiveDate',
+      headerName: 'Data',
+      width: 120,
+      valueGetter: (_value, row) =>
+        new Date(row.dataPagamento ?? row.dataCompetencia).getTime(),
+      valueFormatter: (_value, row) =>
+        formatDate((row.dataPagamento ?? row.dataCompetencia) as string),
+    },
     {
       field: 'dataCompetencia',
       headerName: 'Competência',
       width: 120,
+      sortable: false,
       valueFormatter: (value) => formatDate(value as string),
+    },
+    {
+      field: 'dataPagamento',
+      headerName: 'Pagamento',
+      width: 120,
+      sortable: false,
+      valueFormatter: (value) => (value ? formatDate(value as string) : '—'),
     },
     cashFlowNotaFiscalColumn(),
     {
@@ -319,7 +371,13 @@ export function CashFlowPage() {
             <Select
               label="Tipo"
               value={tipoFilter}
-              onChange={(e) => updateListFilters({ tipo: e.target.value as CashFlowType | 'ALL' })}
+              onChange={(e) => {
+                const tipo = e.target.value as CashFlowType | 'ALL';
+                updateListFilters({
+                  tipo,
+                  ...(tipo !== tipoFilter ? { categoria: 'ALL' } : {}),
+                });
+              }}
             >
               <MenuItem value="ALL">Todos</MenuItem>
               <MenuItem value="ENTRADA">Entrada</MenuItem>
@@ -357,6 +415,25 @@ export function CashFlowPage() {
               <MenuItem value="FIXED_EXPENSE">Despesa fixa</MenuItem>
               <MenuItem value="FIXED_INCOME">Ganho fixo</MenuItem>
               <MenuItem value="INSTALLMENT">Parcelamento</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Categoria</InputLabel>
+            <Select
+              label="Categoria"
+              value={categoriaFilter}
+              onChange={(e) =>
+                updateListFilters({ categoria: e.target.value as string | 'ALL' })
+              }
+            >
+              <MenuItem value="ALL">Todas</MenuItem>
+              {categoryFilterOptions.map((category: string) => (
+                <MenuItem key={category} value={category}>
+                  {category}
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
         </Grid>
@@ -415,6 +492,9 @@ export function CashFlowPage() {
         rows={items}
         columns={columns}
         loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
         emptyTitle="Nenhuma movimentação"
         emptyDescription="Registre entradas e saídas para acompanhar seu caixa."
         onRowClick={(params, event) =>

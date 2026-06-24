@@ -1,4 +1,9 @@
-import type { UserRole } from '../enums';
+import type { UserRole, SortOrder } from '../enums';
+
+export interface ListSortParams {
+  sortBy?: string;
+  sortOrder?: SortOrder;
+}
 
 export interface LoginRequest {
   email: string;
@@ -83,6 +88,13 @@ export interface CashFlowListFilters {
   sourceType?: import('../enums').CashFlowSourceType;
   periodStart?: string;
   periodEnd?: string;
+  categoria?: string;
+  sortBy?: import('../enums').CashFlowSortField;
+  sortOrder?: import('../enums').SortOrder;
+}
+
+export interface CashFlowCategoryListFilters {
+  tipo?: import('../enums').CashFlowType;
 }
 
 export interface CreateFixedExpenseRequest {

@@ -1,5 +1,5 @@
 import { api } from '@api/api';
-import type { CreateInstallmentPlanRequest } from '@app-types/request';
+import type { CreateInstallmentPlanRequest, ListSortParams } from '@app-types/request';
 import type { InstallmentPlanResponse } from '@app-types/response';
 
 export interface InstallmentPreviewRow {
@@ -9,8 +9,8 @@ export interface InstallmentPreviewRow {
 }
 
 export class InstallmentPlanService {
-  static getAll(): Promise<InstallmentPlanResponse[]> {
-    return api.get<InstallmentPlanResponse[]>('/cashflow/installments').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<InstallmentPlanResponse[]> {
+    return api.get<InstallmentPlanResponse[]>('/cashflow/installments', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<InstallmentPlanResponse> {

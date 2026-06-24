@@ -1,10 +1,10 @@
 import { api } from '@api/api';
-import type { CreateClientRequest, UpdateClientRequest } from '@app-types/request';
+import type { CreateClientRequest, ListSortParams, UpdateClientRequest } from '@app-types/request';
 import type { ClientResponse } from '@app-types/response';
 
 export class ClientService {
-  static getAll(): Promise<ClientResponse[]> {
-    return api.get<ClientResponse[]>('/clients').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<ClientResponse[]> {
+    return api.get<ClientResponse[]>('/clients', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<ClientResponse> {

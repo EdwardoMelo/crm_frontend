@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { EmployeeService } from '@services/EmployeeService';
-import type { CreateEmployeeRequest, UpdateEmployeeRequest } from '@app-types/request';
+import type { CreateEmployeeRequest, ListSortParams, UpdateEmployeeRequest } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
 export const fetchEmployees = createAsyncThunk(
   'employee/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
     try {
-      return await EmployeeService.getAll();
+      return await EmployeeService.getAll(params);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

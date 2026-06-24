@@ -1,10 +1,10 @@
 import { api } from '@api/api';
-import type { CreateBudgetRequest, UpdateBudgetRequest } from '@app-types/request';
+import type { CreateBudgetRequest, ListSortParams, UpdateBudgetRequest } from '@app-types/request';
 import type { BudgetResponse, ProjectResponse } from '@app-types/response';
 
 export class BudgetService {
-  static getAll(): Promise<BudgetResponse[]> {
-    return api.get<BudgetResponse[]>('/budgets').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<BudgetResponse[]> {
+    return api.get<BudgetResponse[]>('/budgets', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<BudgetResponse> {

@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { FixedIncomeService } from '@services/FixedIncomeService';
 import type {
   CreateFixedIncomeRequest,
+  ListSortParams,
   RenewFixedIncomeRequest,
   UpdateFixedIncomeRequest,
 } from '@app-types/request';
@@ -9,9 +10,9 @@ import { getErrorMessage } from '@utils/index';
 
 export const fetchFixedIncomes = createAsyncThunk(
   'fixedIncome/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
     try {
-      return await FixedIncomeService.getAll();
+      return await FixedIncomeService.getAll(params);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

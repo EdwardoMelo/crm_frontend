@@ -1,15 +1,18 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { BudgetService } from '@services/BudgetService';
-import type { CreateBudgetRequest, UpdateBudgetRequest } from '@app-types/request';
+import type { CreateBudgetRequest, ListSortParams, UpdateBudgetRequest } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
-export const fetchBudgets = createAsyncThunk('budget/fetchAll', async (_, { rejectWithValue }) => {
-  try {
-    return await BudgetService.getAll();
-  } catch (error) {
-    return rejectWithValue(getErrorMessage(error));
-  }
-});
+export const fetchBudgets = createAsyncThunk(
+  'budget/fetchAll',
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
+    try {
+      return await BudgetService.getAll(params);
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
 
 export const createBudget = createAsyncThunk(
   'budget/create',

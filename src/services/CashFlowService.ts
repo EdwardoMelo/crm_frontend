@@ -1,10 +1,21 @@
 import { api } from '@api/api';
-import type { CashFlowListFilters, CreateCashFlowRequest, UpdateCashFlowRequest } from '@app-types/request';
-import type { CashFlowListResponse, CashFlowResponse } from '@app-types/response';
+import type {
+  CashFlowCategoryListFilters,
+  CashFlowListFilters,
+  CreateCashFlowRequest,
+  UpdateCashFlowRequest,
+} from '@app-types/request';
+import type { CashFlowCategoryListResponse, CashFlowListResponse, CashFlowResponse } from '@app-types/response';
 
 export class CashFlowService {
   static getAll(filters?: CashFlowListFilters): Promise<CashFlowListResponse> {
     return api.get<CashFlowListResponse>('/cashflow', { params: filters }).then((r) => r.data);
+  }
+
+  static getCategories(filters?: CashFlowCategoryListFilters): Promise<CashFlowCategoryListResponse> {
+    return api
+      .get<CashFlowCategoryListResponse>('/cashflow/categories', { params: filters })
+      .then((r) => r.data);
   }
 
   static getById(id: number): Promise<CashFlowResponse> {

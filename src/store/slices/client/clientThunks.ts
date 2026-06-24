@@ -1,15 +1,18 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { ClientService } from '@services/ClientService';
-import type { CreateClientRequest, UpdateClientRequest } from '@app-types/request';
+import type { CreateClientRequest, ListSortParams, UpdateClientRequest } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
-export const fetchClients = createAsyncThunk('client/fetchAll', async (_, { rejectWithValue }) => {
-  try {
-    return await ClientService.getAll();
-  } catch (error) {
-    return rejectWithValue(getErrorMessage(error));
-  }
-});
+export const fetchClients = createAsyncThunk(
+  'client/fetchAll',
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
+    try {
+      return await ClientService.getAll(params);
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
 
 export const fetchClientById = createAsyncThunk(
   'client/fetchById',

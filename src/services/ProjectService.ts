@@ -1,10 +1,10 @@
 import { api } from '@api/api';
-import type { CreateProjectRequest, UpdateProjectRequest } from '@app-types/request';
+import type { CreateProjectRequest, ListSortParams, UpdateProjectRequest } from '@app-types/request';
 import type { ProjectResponse } from '@app-types/response';
 
 export class ProjectService {
-  static getAll(): Promise<ProjectResponse[]> {
-    return api.get<ProjectResponse[]>('/projects').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<ProjectResponse[]> {
+    return api.get<ProjectResponse[]>('/projects', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<ProjectResponse> {

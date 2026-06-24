@@ -26,6 +26,8 @@ import type { BudgetResponse } from '@app-types/response';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { budgetStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
+import { budgetServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useMemo, useState } from 'react';
 
 export function BudgetsPage() {
@@ -38,11 +40,12 @@ export function BudgetsPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState<BudgetResponse | null>(null);
   const [detailItem, setDetailItem] = useState<BudgetResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(budgetServerSort);
 
   useEffect(() => {
-    void dispatch(fetchBudgets());
+    void dispatch(fetchBudgets(sortParams));
     void dispatch(fetchClients());
-  }, [dispatch]);
+  }, [dispatch, sortParams]);
 
   const clientMap = useMemo(
     () => new Map(clients.map((c) => [c.id, c.nome])),
@@ -151,7 +154,7 @@ export function BudgetsPage() {
       dispatch(showNotification({ message: 'Orçamento convertido em projeto', severity: 'success' }));
       setConvertOpen(false);
       setSelected(null);
-      void dispatch(fetchBudgets());
+      void dispatch(fetchBudgets(sortParams));
     } else {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
     }
@@ -177,6 +180,9 @@ export function BudgetsPage() {
         rows={items}
         columns={columns}
         loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
         emptyTitle="Nenhum orçamento"
         emptyDescription="Crie seu primeiro orçamento para um cliente."
         onRowClick={(params, event) =>

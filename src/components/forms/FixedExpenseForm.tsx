@@ -5,11 +5,19 @@ import {
   Grid,
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormSelect, FormSwitch, FormTextField } from '@components/forms/fields';
+import { FormCategoryField, FormSelect, FormSwitch, FormTextField, FormVigencyPresetControl } from '@components/forms/fields';
 import { fixedExpenseSchema, type FixedExpenseFormData } from '@components/forms/schemas';
 import type { FixedExpenseResponse } from '@app-types/response';
-import { Controller, useForm } from 'react-hook-form';
-import { useEffect } from 'react';
+import { useCategoryAutoSuggest } from '@hooks/useCategoryAutoSuggest';
+import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
+import {
+  computeEndsOnFromPreset,
+  inferPresetFromRange,
+  todayLocalDateString,
+  type VigencyPreset,
+} from '@utils/vigencyPresets';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface FixedExpenseFormProps {
   open: boolean;
@@ -29,12 +37,14 @@ export function FixedExpenseForm({
   onClose,
 }: FixedExpenseFormProps) {
   const isEdit = Boolean(defaultValues?.id);
+  const [vigencyPreset, setVigencyPreset] = useState<VigencyPreset>('1m');
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<FixedExpenseFormData>({
     resolver: zodResolver(fixedExpenseSchema),
@@ -52,17 +62,65 @@ export function FixedExpenseForm({
 
   useEffect(() => {
     if (!open) return;
+
+    if (isEdit && defaultValues) {
+      const startsOn = defaultValues.startsOn?.slice(0, 10) ?? '';
+      const endsOn = defaultValues.endsOn?.slice(0, 10) ?? '';
+      reset({
+        description: defaultValues.description ?? '',
+        amount: defaultValues.amount ?? 0,
+        category: defaultValues.category ?? '',
+        dueDayOfMonth: defaultValues.dueDayOfMonth ?? 5,
+        startsOn,
+        endsOn,
+        active: defaultValues.active ?? true,
+        employeeId: defaultValues.employeeId ?? undefined,
+      });
+      setVigencyPreset(inferPresetFromRange(startsOn, endsOn));
+      return;
+    }
+
+    const today = todayLocalDateString();
     reset({
-      description: defaultValues?.description ?? '',
-      amount: defaultValues?.amount ?? 0,
-      category: defaultValues?.category ?? '',
-      dueDayOfMonth: defaultValues?.dueDayOfMonth ?? 5,
-      startsOn: defaultValues?.startsOn?.slice(0, 10) ?? '',
-      endsOn: defaultValues?.endsOn?.slice(0, 10) ?? '',
-      active: defaultValues?.active ?? true,
-      employeeId: defaultValues?.employeeId ?? undefined,
+      description: '',
+      amount: 0,
+      category: '',
+      dueDayOfMonth: 5,
+      startsOn: today,
+      endsOn: computeEndsOnFromPreset(today, '1m'),
+      active: true,
+      employeeId: undefined,
     });
-  }, [open, defaultValues, reset]);
+    setVigencyPreset('1m');
+  }, [open, defaultValues, reset, isEdit]);
+
+  const watchedStartsOn = useWatch({ control, name: 'startsOn' });
+  const watchedEndsOn = useWatch({ control, name: 'endsOn' });
+
+  const handleVigencyPresetChange = useCallback(
+    (preset: VigencyPreset) => {
+      setVigencyPreset(preset);
+      if (preset === 'custom') return;
+
+      const today = todayLocalDateString();
+      setValue('startsOn', today, { shouldValidate: true });
+      setValue('endsOn', computeEndsOnFromPreset(today, preset), { shouldValidate: true });
+    },
+    [setValue],
+  );
+
+  const watchedEmployeeId = useWatch({ control, name: 'employeeId' });
+  const { tenantCategories } = useCashFlowCategoryOptions('SAIDA');
+
+  const categoryInference = useMemo(
+    () => ({
+      flowType: 'SAIDA' as const,
+      employeeId: watchedEmployeeId,
+    }),
+    [watchedEmployeeId],
+  );
+
+  useCategoryAutoSuggest(control, setValue, 'category', categoryInference);
 
   if (!open) return null;
 
@@ -98,28 +156,33 @@ export function FixedExpenseForm({
               helperText={errors.dueDayOfMonth?.message ?? 'Dia do mês (1–31)'}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField
-              label="Início da vigência"
-              type="date"
-              disabled={isEdit}
-              {...register('startsOn')}
-              error={!!errors.startsOn}
-              helperText={errors.startsOn?.message}
+          <Grid size={12}>
+            <FormVigencyPresetControl
+              preset={vigencyPreset}
+              onPresetChange={handleVigencyPresetChange}
+              startsOn={watchedStartsOn ?? ''}
+              endsOn={watchedEndsOn ?? ''}
+              onStartsOnChange={(value) => setValue('startsOn', value, { shouldValidate: true })}
+              onEndsOnChange={(value) => setValue('endsOn', value, { shouldValidate: true })}
+              startsOnError={errors.startsOn?.message}
+              endsOnError={errors.endsOn?.message}
+              readOnly={isEdit}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField
-              label="Fim da vigência"
-              type="date"
-              disabled={isEdit}
-              {...register('endsOn')}
-              error={!!errors.endsOn}
-              helperText={errors.endsOn?.message ?? 'Último mês com lançamentos gerados'}
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <FormCategoryField
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  flowType="SAIDA"
+                  tenantCategories={tenantCategories}
+                  inference={categoryInference}
+                />
+              )}
             />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField label="Categoria" {...register('category')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller

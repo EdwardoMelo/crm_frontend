@@ -21,6 +21,16 @@ export type CashFlowStatus = 'PENDENTE' | 'PAGO' | 'CANCELADO';
 
 export type CashFlowSourceType = 'MANUAL' | 'FIXED_EXPENSE' | 'FIXED_INCOME' | 'INSTALLMENT';
 
+export type CashFlowSortField =
+  | 'effectiveDate'
+  | 'dataCompetencia'
+  | 'dataPagamento'
+  | 'valor'
+  | 'descricao'
+  | 'createdAt';
+
+export type SortOrder = 'asc' | 'desc';
+
 export type FixedItemLifecycleStatus =
   | 'INACTIVE'
   | 'SCHEDULED'

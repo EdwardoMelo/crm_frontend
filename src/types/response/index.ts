@@ -107,6 +107,10 @@ export interface CashFlowListResponse {
   summary: CashFlowSummaryResponse;
 }
 
+export interface CashFlowCategoryListResponse {
+  categories: string[];
+}
+
 export interface FixedExpenseResponse {
   id: number;
   description: string;

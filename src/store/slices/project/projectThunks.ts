@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { ProjectService } from '@services/ProjectService';
-import type { CreateProjectRequest, UpdateProjectRequest } from '@app-types/request';
+import type { CreateProjectRequest, ListSortParams, UpdateProjectRequest } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
 export const fetchProjects = createAsyncThunk(
   'project/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
     try {
-      return await ProjectService.getAll();
+      return await ProjectService.getAll(params);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

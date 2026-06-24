@@ -25,6 +25,8 @@ import type { ProjectResponse } from '@app-types/response';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { projectStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
+import { projectServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -38,11 +40,12 @@ export function ProjectsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<ProjectResponse | null>(null);
   const [detailItem, setDetailItem] = useState<ProjectResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(projectServerSort);
 
   useEffect(() => {
-    void dispatch(fetchProjects());
+    void dispatch(fetchProjects(sortParams));
     void dispatch(fetchClients());
-  }, [dispatch]);
+  }, [dispatch, sortParams]);
 
   const clientMap = useMemo(
     () => new Map(clients.map((c) => [c.id, c.nome])),
@@ -163,6 +166,9 @@ export function ProjectsPage() {
         rows={items}
         columns={columns}
         loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
         emptyTitle="Nenhum projeto"
         emptyDescription="Crie um projeto ou converta um orçamento aprovado."
         onRowClick={(params, event) =>

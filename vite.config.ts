@@ -15,6 +15,8 @@ export default defineConfig({
       '@theme': path.resolve(__dirname, './src/theme'),
       '@app-types': path.resolve(__dirname, './src/types'),
       '@utils': path.resolve(__dirname, './src/utils'),
+      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@config': path.resolve(__dirname, './src/config'),
       '@layouts': path.resolve(__dirname, './src/layouts'),
       '@routes': path.resolve(__dirname, './src/routes'),
     },

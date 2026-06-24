@@ -12,6 +12,8 @@ import {
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  FormCategoryField,
+  FormInstallmentSchedulePresetControl,
   FormSegmentedControl,
   FormSelect,
   FormTextField,
@@ -21,7 +23,14 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { calculateInstallmentPreviews } from '@utils/installmentCalculation';
 import { formatCurrency, formatDate } from '@utils/index';
 import { cashFlowTypeLabels } from '@utils/statusLabels';
-import { useMemo } from 'react';
+import { useCategoryAutoSuggest } from '@hooks/useCategoryAutoSuggest';
+import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
+import {
+  installmentCountFromPreset,
+  todayLocalDateString,
+  type VigencyPreset,
+} from '@utils/vigencyPresets';
+import { useCallback, useMemo, useState } from 'react';
 
 interface InstallmentPlanFormProps {
   saving?: boolean;
@@ -43,10 +52,14 @@ export function InstallmentPlanForm({
   onSubmit,
   onClose,
 }: InstallmentPlanFormProps) {
+  const [schedulePreset, setSchedulePreset] = useState<VigencyPreset>('1m');
+  const today = todayLocalDateString();
+
   const {
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<InstallmentPlanFormData>({
     resolver: zodResolver(installmentPlanSchema),
@@ -56,12 +69,38 @@ export function InstallmentPlanForm({
       totalAmount: 0,
       installmentCount: 1,
       interestRatePercent: undefined,
-      firstDueDate: '',
+      firstDueDate: today,
       category: '',
     },
   });
 
+  const handleSchedulePresetChange = useCallback(
+    (preset: VigencyPreset) => {
+      setSchedulePreset(preset);
+      if (preset === 'custom') return;
+
+      const registrationDate = todayLocalDateString();
+      setValue('firstDueDate', registrationDate, { shouldValidate: true });
+      setValue('installmentCount', installmentCountFromPreset(preset), { shouldValidate: true });
+    },
+    [setValue],
+  );
+
   const watched = useWatch({ control });
+  const watchedType = watched.type ?? 'ENTRADA';
+  const { tenantCategories } = useCashFlowCategoryOptions(watchedType);
+
+  const categoryInference = useMemo(
+    () => ({
+      flowType: watchedType,
+      clientId: watched.clientId,
+      projectId: watched.projectId,
+    }),
+    [watchedType, watched.clientId, watched.projectId],
+  );
+
+  useCategoryAutoSuggest(control, setValue, 'category', categoryInference);
+
   const previews = useMemo(
     () =>
       calculateInstallmentPreviews(
@@ -116,16 +155,6 @@ export function InstallmentPlanForm({
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormTextField
-              label="Parcelas"
-              type="number"
-              inputProps={{ min: 1 }}
-              {...register('installmentCount', { valueAsNumber: true })}
-              error={!!errors.installmentCount}
-              helperText={errors.installmentCount?.message}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <FormTextField
               label="Juros (%)"
               type="number"
               inputProps={{ step: '0.01', min: 0 }}
@@ -133,13 +162,20 @@ export function InstallmentPlanForm({
               helperText="Opcional"
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <FormTextField
-              label="Primeiro vencimento"
-              type="date"
-              {...register('firstDueDate')}
-              error={!!errors.firstDueDate}
-              helperText={errors.firstDueDate?.message}
+          <Grid size={12}>
+            <FormInstallmentSchedulePresetControl
+              preset={schedulePreset}
+              onPresetChange={handleSchedulePresetChange}
+              installmentCount={watched.installmentCount ?? 1}
+              firstDueDate={watched.firstDueDate ?? ''}
+              onInstallmentCountChange={(value) =>
+                setValue('installmentCount', value, { shouldValidate: true })
+              }
+              onFirstDueDateChange={(value) =>
+                setValue('firstDueDate', value, { shouldValidate: true })
+              }
+              installmentCountError={errors.installmentCount?.message}
+              firstDueDateError={errors.firstDueDate?.message}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
@@ -168,6 +204,21 @@ export function InstallmentPlanForm({
                   onChange={field.onChange}
                   emptyOption="Nenhum"
                   options={projects.map((p) => ({ value: p.id, label: p.titulo }))}
+                />
+              )}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <FormCategoryField
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  flowType={watchedType}
+                  tenantCategories={tenantCategories}
+                  inference={categoryInference}
                 />
               )}
             />

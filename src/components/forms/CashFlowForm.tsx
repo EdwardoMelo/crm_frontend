@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  FormCategoryField,
   FormSegmentedControl,
   FormSelect,
   FormTextField,
@@ -25,8 +26,10 @@ import type {
   EmployeeResponse,
   ProjectResponse,
 } from '@app-types/response';
-import { Controller, useForm } from 'react-hook-form';
-import { useRef, useState } from 'react';
+import { useCategoryAutoSuggest } from '@hooks/useCategoryAutoSuggest';
+import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useMemo, useRef, useState } from 'react';
 
 export interface CashFlowInvoiceAction {
   file?: File;
@@ -83,6 +86,7 @@ export function CashFlowForm({
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<CashFlowFormData>({
     resolver: zodResolver(cashFlowSchema),
@@ -99,6 +103,25 @@ export function CashFlowForm({
       employeeId: defaultValues?.employeeId ?? undefined,
     },
   });
+
+  const watchedTipo = useWatch({ control, name: 'tipo' });
+  const watchedEmployeeId = useWatch({ control, name: 'employeeId' });
+  const watchedProjectId = useWatch({ control, name: 'projectId' });
+  const watchedClientId = useWatch({ control, name: 'clientId' });
+
+  const { tenantCategories } = useCashFlowCategoryOptions(watchedTipo);
+
+  const categoryInference = useMemo(
+    () => ({
+      flowType: watchedTipo,
+      employeeId: watchedEmployeeId,
+      projectId: watchedProjectId,
+      clientId: watchedClientId,
+    }),
+    [watchedTipo, watchedEmployeeId, watchedProjectId, watchedClientId],
+  );
+
+  useCategoryAutoSuggest(control, setValue, 'categoria', categoryInference);
 
   return (
     <form
@@ -241,8 +264,20 @@ export function CashFlowForm({
               />
             </Box>
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <FormTextField label="Categoria" {...register('categoria')} />
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Controller
+              name="categoria"
+              control={control}
+              render={({ field }) => (
+                <FormCategoryField
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  flowType={watchedTipo}
+                  tenantCategories={tenantCategories}
+                  inference={categoryInference}
+                />
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <Controller

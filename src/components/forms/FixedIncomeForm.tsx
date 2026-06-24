@@ -5,11 +5,19 @@ import {
   Grid,
 } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormSelect, FormSwitch, FormTextField } from '@components/forms/fields';
+import { FormCategoryField, FormSelect, FormSwitch, FormTextField, FormVigencyPresetControl } from '@components/forms/fields';
 import { fixedIncomeSchema, type FixedIncomeFormData } from '@components/forms/schemas';
 import type { FixedIncomeResponse } from '@app-types/response';
-import { Controller, useForm } from 'react-hook-form';
-import { useEffect } from 'react';
+import { useCategoryAutoSuggest } from '@hooks/useCategoryAutoSuggest';
+import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
+import {
+  computeEndsOnFromPreset,
+  inferPresetFromRange,
+  todayLocalDateString,
+  type VigencyPreset,
+} from '@utils/vigencyPresets';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface FixedIncomeFormProps {
   open: boolean;
@@ -31,12 +39,14 @@ export function FixedIncomeForm({
   onClose,
 }: FixedIncomeFormProps) {
   const isEdit = Boolean(defaultValues?.id);
+  const [vigencyPreset, setVigencyPreset] = useState<VigencyPreset>('1m');
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<FixedIncomeFormData>({
     resolver: zodResolver(fixedIncomeSchema),
@@ -55,18 +65,69 @@ export function FixedIncomeForm({
 
   useEffect(() => {
     if (!open) return;
+
+    if (isEdit && defaultValues) {
+      const startsOn = defaultValues.startsOn?.slice(0, 10) ?? '';
+      const endsOn = defaultValues.endsOn?.slice(0, 10) ?? '';
+      reset({
+        description: defaultValues.description ?? '',
+        amount: defaultValues.amount ?? 0,
+        category: defaultValues.category ?? '',
+        dueDayOfMonth: defaultValues.dueDayOfMonth ?? 5,
+        startsOn,
+        endsOn,
+        active: defaultValues.active ?? true,
+        clientId: defaultValues.clientId ?? undefined,
+        projectId: defaultValues.projectId ?? undefined,
+      });
+      setVigencyPreset(inferPresetFromRange(startsOn, endsOn));
+      return;
+    }
+
+    const today = todayLocalDateString();
     reset({
-      description: defaultValues?.description ?? '',
-      amount: defaultValues?.amount ?? 0,
-      category: defaultValues?.category ?? '',
-      dueDayOfMonth: defaultValues?.dueDayOfMonth ?? 5,
-      startsOn: defaultValues?.startsOn?.slice(0, 10) ?? '',
-      endsOn: defaultValues?.endsOn?.slice(0, 10) ?? '',
-      active: defaultValues?.active ?? true,
-      clientId: defaultValues?.clientId ?? undefined,
-      projectId: defaultValues?.projectId ?? undefined,
+      description: '',
+      amount: 0,
+      category: '',
+      dueDayOfMonth: 5,
+      startsOn: today,
+      endsOn: computeEndsOnFromPreset(today, '1m'),
+      active: true,
+      clientId: undefined,
+      projectId: undefined,
     });
-  }, [open, defaultValues, reset]);
+    setVigencyPreset('1m');
+  }, [open, defaultValues, reset, isEdit]);
+
+  const watchedStartsOn = useWatch({ control, name: 'startsOn' });
+  const watchedEndsOn = useWatch({ control, name: 'endsOn' });
+
+  const handleVigencyPresetChange = useCallback(
+    (preset: VigencyPreset) => {
+      setVigencyPreset(preset);
+      if (preset === 'custom') return;
+
+      const today = todayLocalDateString();
+      setValue('startsOn', today, { shouldValidate: true });
+      setValue('endsOn', computeEndsOnFromPreset(today, preset), { shouldValidate: true });
+    },
+    [setValue],
+  );
+
+  const watchedClientId = useWatch({ control, name: 'clientId' });
+  const watchedProjectId = useWatch({ control, name: 'projectId' });
+  const { tenantCategories } = useCashFlowCategoryOptions('ENTRADA');
+
+  const categoryInference = useMemo(
+    () => ({
+      flowType: 'ENTRADA' as const,
+      clientId: watchedClientId,
+      projectId: watchedProjectId,
+    }),
+    [watchedClientId, watchedProjectId],
+  );
+
+  useCategoryAutoSuggest(control, setValue, 'category', categoryInference);
 
   if (!open) return null;
 
@@ -102,24 +163,17 @@ export function FixedIncomeForm({
               helperText={errors.dueDayOfMonth?.message}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField
-              label="Início da vigência"
-              type="date"
-              disabled={isEdit}
-              {...register('startsOn')}
-              error={!!errors.startsOn}
-              helperText={errors.startsOn?.message}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField
-              label="Fim da vigência"
-              type="date"
-              disabled={isEdit}
-              {...register('endsOn')}
-              error={!!errors.endsOn}
-              helperText={errors.endsOn?.message}
+          <Grid size={12}>
+            <FormVigencyPresetControl
+              preset={vigencyPreset}
+              onPresetChange={handleVigencyPresetChange}
+              startsOn={watchedStartsOn ?? ''}
+              endsOn={watchedEndsOn ?? ''}
+              onStartsOnChange={(value) => setValue('startsOn', value, { shouldValidate: true })}
+              onEndsOnChange={(value) => setValue('endsOn', value, { shouldValidate: true })}
+              startsOnError={errors.startsOn?.message}
+              endsOnError={errors.endsOn?.message}
+              readOnly={isEdit}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -153,7 +207,19 @@ export function FixedIncomeForm({
             />
           </Grid>
           <Grid size={12}>
-            <FormTextField label="Categoria" {...register('category')} />
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <FormCategoryField
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  flowType="ENTRADA"
+                  tenantCategories={tenantCategories}
+                  inference={categoryInference}
+                />
+              )}
+            />
           </Grid>
           <Grid size={12}>
             <Controller

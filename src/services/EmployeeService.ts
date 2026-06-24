@@ -1,10 +1,10 @@
 import { api } from '@api/api';
-import type { CreateEmployeeRequest, UpdateEmployeeRequest } from '@app-types/request';
+import type { CreateEmployeeRequest, ListSortParams, UpdateEmployeeRequest } from '@app-types/request';
 import type { EmployeeResponse } from '@app-types/response';
 
 export class EmployeeService {
-  static getAll(): Promise<EmployeeResponse[]> {
-    return api.get<EmployeeResponse[]>('/employees').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<EmployeeResponse[]> {
+    return api.get<EmployeeResponse[]>('/employees', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<EmployeeResponse> {

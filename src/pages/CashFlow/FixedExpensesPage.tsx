@@ -27,6 +27,8 @@ import type { FixedExpenseResponse } from '@app-types/response';
 import { stopRowClick } from '@utils/dataGrid';
 import { fixedItemLifecycleLabels, getFixedItemLifecycleColor } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
+import { fixedExpenseServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useMemo, useState } from 'react';
 
 export function FixedExpensesPage() {
@@ -38,11 +40,12 @@ export function FixedExpensesPage() {
   const [renewOpen, setRenewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<FixedExpenseResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(fixedExpenseServerSort);
 
   useEffect(() => {
-    void dispatch(fetchFixedExpenses());
+    void dispatch(fetchFixedExpenses(sortParams));
     void dispatch(fetchEmployees());
-  }, [dispatch]);
+  }, [dispatch, sortParams]);
 
   const employeeMap = useMemo(() => new Map(employees.map((e) => [e.id, e.nome])), [employees]);
 
@@ -53,6 +56,12 @@ export function FixedExpensesPage() {
       headerName: 'Valor',
       width: 120,
       valueFormatter: (v) => formatCurrency(v as number),
+    },
+    {
+      field: 'category',
+      headerName: 'Categoria',
+      width: 160,
+      valueFormatter: (v) => (v as string | null) ?? '—',
     },
     {
       field: 'lifecycleStatus',
@@ -211,7 +220,14 @@ export function FixedExpensesPage() {
           </Button>
         }
       />
-      <VirtualizedTable rows={items} columns={columns} loading={loading} />
+      <VirtualizedTable
+        rows={items}
+        columns={columns}
+        loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
+      />
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{selected ? 'Editar despesa fixa' : 'Nova despesa fixa'}</DialogTitle>
         <FixedExpenseForm

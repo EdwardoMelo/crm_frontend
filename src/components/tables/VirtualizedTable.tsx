@@ -1,6 +1,13 @@
 import { Box } from '@mui/material';
-import { DataGrid, type DataGridProps, type GridColDef } from '@mui/x-data-grid';
+import {
+  DataGrid,
+  type DataGridProps,
+  type GridColDef,
+  type GridSortDirection,
+  type GridSortModel,
+} from '@mui/x-data-grid';
 import { ptBR } from '@mui/x-data-grid/locales';
+import { useMemo } from 'react';
 import { EmptyState } from '@components/common/EmptyState';
 
 interface VirtualizedTableProps<T extends { id: number }> {
@@ -12,6 +19,26 @@ interface VirtualizedTableProps<T extends { id: number }> {
   emptyTitle?: string;
   emptyDescription?: string;
   height?: number | string;
+  sortingMode?: 'client' | 'server';
+  sortModel?: GridSortModel;
+  onSortModelChange?: (model: GridSortModel) => void;
+}
+
+const SERVER_SORTING_ORDER: GridSortDirection[] = ['desc', 'asc'];
+
+function withServerSortingOnly<T extends { id: number }>(
+  columns: GridColDef<T>[],
+): GridColDef<T>[] {
+  return columns.map((column) => {
+    if (column.sortable === false) {
+      return column;
+    }
+
+    return {
+      ...column,
+      sortComparator: () => 0,
+    };
+  });
 }
 
 export function VirtualizedTable<T extends { id: number }>({
@@ -23,7 +50,17 @@ export function VirtualizedTable<T extends { id: number }>({
   emptyTitle,
   emptyDescription,
   height = 520,
+  sortingMode = 'client',
+  sortModel,
+  onSortModelChange,
 }: VirtualizedTableProps<T>) {
+  const isServerSorting = sortingMode === 'server';
+
+  const gridColumns = useMemo(
+    () => (isServerSorting ? withServerSortingOnly(columns) : columns),
+    [columns, isServerSorting],
+  );
+
   if (!loading && rows.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
@@ -32,10 +69,15 @@ export function VirtualizedTable<T extends { id: number }>({
     <Box sx={{ width: '100%', height }}>
       <DataGrid
         rows={rows}
-        columns={columns}
+        columns={gridColumns}
         loading={loading}
         disableRowSelectionOnClick
         pageSizeOptions={[10, 25, 50, 100]}
+        sortingMode={sortingMode}
+        sortModel={sortModel}
+        onSortModelChange={onSortModelChange}
+        disableMultipleColumnsSorting={isServerSorting}
+        sortingOrder={isServerSorting ? SERVER_SORTING_ORDER : undefined}
         initialState={{ pagination: { paginationModel: { pageSize } } }}
         onRowClick={onRowClick}
         localeText={ptBR.components.MuiDataGrid.defaultProps.localeText}

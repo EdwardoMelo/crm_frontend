@@ -16,6 +16,8 @@ import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch } from '@store/hooks';
 import type { AdminTenantRow } from '@app-types/response';
 import { formatDate } from '@utils/index';
+import { adminTenantServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -29,11 +31,12 @@ export function AdminTenantsPage() {
   const navigate = useNavigate();
   const [items, setItems] = useState<AdminTenantRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(adminTenantServerSort);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    AdminService.getTenants()
+    AdminService.getTenants(sortParams)
       .then((data) => {
         if (!cancelled) setItems(data);
       })
@@ -51,7 +54,7 @@ export function AdminTenantsPage() {
     return () => {
       cancelled = true;
     };
-  }, [dispatch]);
+  }, [dispatch, sortParams]);
 
   const handleEnter = (tenant: AdminTenantRow) => {
     dispatch(startImpersonation({ tenantId: tenant.id, tenantNome: tenant.nome }));
@@ -123,7 +126,13 @@ export function AdminTenantsPage() {
       ) : (
         <Card>
           <CardContent sx={{ p: 0 }}>
-            <VirtualizedTable rows={items} columns={columns} />
+            <VirtualizedTable
+              rows={items}
+              columns={columns}
+              sortingMode="server"
+              sortModel={sortModel}
+              onSortModelChange={handleSortModelChange}
+            />
           </CardContent>
         </Card>
       )}

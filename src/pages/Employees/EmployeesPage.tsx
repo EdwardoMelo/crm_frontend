@@ -23,6 +23,8 @@ import type { EmployeeResponse } from '@app-types/response';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
 import { tipoContratacaoLabels } from '@utils/statusLabels';
 import { formatCurrency } from '@utils/index';
+import { employeeServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useState } from 'react';
 
 export function EmployeesPage() {
@@ -33,10 +35,11 @@ export function EmployeesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
   const [detailItem, setDetailItem] = useState<EmployeeResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(employeeServerSort);
 
   useEffect(() => {
-    void dispatch(fetchEmployees());
-  }, [dispatch]);
+    void dispatch(fetchEmployees(sortParams));
+  }, [dispatch, sortParams]);
 
   const columns: GridColDef<EmployeeResponse>[] = [
     { field: 'nome', headerName: 'Nome', flex: 1, minWidth: 160 },
@@ -137,6 +140,9 @@ export function EmployeesPage() {
         rows={items}
         columns={columns}
         loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
         emptyTitle="Nenhum funcionário"
         emptyDescription="Cadastre membros da equipe para vincular ao fluxo de caixa."
         onRowClick={(params, event) =>

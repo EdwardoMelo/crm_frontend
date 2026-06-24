@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { InstallmentPlanService } from '@services/InstallmentPlanService';
-import type { CreateInstallmentPlanRequest } from '@app-types/request';
+import type { CreateInstallmentPlanRequest, ListSortParams } from '@app-types/request';
 import { getErrorMessage } from '@utils/index';
 
 export const fetchInstallmentPlans = createAsyncThunk(
   'installment/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
     try {
-      return await InstallmentPlanService.getAll();
+      return await InstallmentPlanService.getAll(params);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

@@ -22,6 +22,8 @@ import type { InstallmentPlanResponse } from '@app-types/response';
 import { stopRowClick } from '@utils/dataGrid';
 import { cashFlowTypeLabels, installmentPlanStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
+import { installmentServerSort } from '@config/entityServerSort';
+import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useState } from 'react';
 
 export function InstallmentsPage() {
@@ -33,12 +35,13 @@ export function InstallmentsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [selected, setSelected] = useState<InstallmentPlanResponse | null>(null);
+  const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(installmentServerSort);
 
   useEffect(() => {
-    void dispatch(fetchInstallmentPlans());
+    void dispatch(fetchInstallmentPlans(sortParams));
     void dispatch(fetchClients());
     void dispatch(fetchProjects());
-  }, [dispatch]);
+  }, [dispatch, sortParams]);
 
   const columns: GridColDef<InstallmentPlanResponse>[] = [
     { field: 'description', headerName: 'Descrição', flex: 1, minWidth: 160 },
@@ -60,6 +63,12 @@ export function InstallmentsPage() {
       headerName: '1º vencimento',
       width: 120,
       valueFormatter: (v) => formatDate(v as string),
+    },
+    {
+      field: 'category',
+      headerName: 'Categoria',
+      width: 160,
+      valueFormatter: (v) => (v as string | null) ?? '—',
     },
     {
       field: 'status',
@@ -108,7 +117,7 @@ export function InstallmentsPage() {
     if (createInstallmentPlan.fulfilled.match(result)) {
       dispatch(showNotification({ message: 'Parcelamento criado', severity: 'success' }));
       setFormOpen(false);
-      void dispatch(fetchInstallmentPlans());
+      void dispatch(fetchInstallmentPlans(sortParams));
     } else {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
     }
@@ -138,7 +147,14 @@ export function InstallmentsPage() {
           </Button>
         }
       />
-      <VirtualizedTable rows={items} columns={columns} loading={loading} />
+      <VirtualizedTable
+        rows={items}
+        columns={columns}
+        loading={loading}
+        sortingMode="server"
+        sortModel={sortModel}
+        onSortModelChange={handleSortModelChange}
+      />
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>Novo parcelamento</DialogTitle>
         <InstallmentPlanForm

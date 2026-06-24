@@ -1,14 +1,15 @@
 import { api } from '@api/api';
 import type {
   CreateFixedIncomeRequest,
+  ListSortParams,
   RenewFixedIncomeRequest,
   UpdateFixedIncomeRequest,
 } from '@app-types/request';
 import type { CashFlowResponse, FixedIncomeResponse } from '@app-types/response';
 
 export class FixedIncomeService {
-  static getAll(): Promise<FixedIncomeResponse[]> {
-    return api.get<FixedIncomeResponse[]>('/cashflow/fixed-incomes').then((r) => r.data);
+  static getAll(params?: ListSortParams): Promise<FixedIncomeResponse[]> {
+    return api.get<FixedIncomeResponse[]>('/cashflow/fixed-incomes', { params }).then((r) => r.data);
   }
 
   static getById(id: number): Promise<FixedIncomeResponse> {

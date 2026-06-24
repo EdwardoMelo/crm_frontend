@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { FixedExpenseService } from '@services/FixedExpenseService';
 import type {
   CreateFixedExpenseRequest,
+  ListSortParams,
   RenewFixedExpenseRequest,
   UpdateFixedExpenseRequest,
 } from '@app-types/request';
@@ -9,9 +10,9 @@ import { getErrorMessage } from '@utils/index';
 
 export const fetchFixedExpenses = createAsyncThunk(
   'fixedExpense/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: ListSortParams | undefined, { rejectWithValue }) => {
     try {
-      return await FixedExpenseService.getAll();
+      return await FixedExpenseService.getAll(params);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

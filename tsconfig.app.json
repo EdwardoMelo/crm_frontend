@@ -27,6 +27,8 @@
       "@theme/*": ["src/theme/*"],
       "@app-types/*": ["src/types/*"],
       "@utils/*": ["src/utils/*"],
+      "@hooks/*": ["src/hooks/*"],
+      "@config/*": ["src/config/*"],
       "@layouts/*": ["src/layouts/*"],
       "@routes/*": ["src/routes/*"]
     }
