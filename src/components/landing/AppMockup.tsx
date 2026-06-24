@@ -8,7 +8,7 @@ export function AppMockup({ compact = false }: Props) {
         <span className="h-2.5 w-2.5 rounded-full bg-[oklch(0.85_0.14_85)]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[oklch(0.78_0.14_150)]" />
         <div className="ml-4 flex h-6 flex-1 items-center rounded-md border border-border bg-background px-3 text-[11px] text-muted-foreground">
-          app.daitxcrm.com / dashboard
+          app.domidycrm.com / dashboard
         </div>
       </div>
 

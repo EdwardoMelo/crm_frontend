@@ -1,4 +1,4 @@
-const daitx = [
+const domidy = [
   'Interface simples e direta',
   'Curva de aprendizado mínima',
   'Financeiro nativamente integrado',
@@ -32,14 +32,14 @@ export function Compare() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="grid h-7 w-7 place-items-center rounded-md bg-primary text-primary-foreground text-xs font-bold">D</div>
-                <span className="font-semibold tracking-tight">Daitx CRM</span>
+                <span className="font-semibold tracking-tight">Domidy CRM</span>
               </div>
               <span className="rounded-full bg-brand/10 text-brand px-2 py-0.5 text-[10px] font-medium border border-brand/15">
                 Recomendado
               </span>
             </div>
             <ul className="mt-6 space-y-3">
-              {daitx.map((d) => (
+              {domidy.map((d) => (
                 <li key={d} className="flex items-start gap-3 text-sm">
                   <svg viewBox="0 0 20 20" className="h-4 w-4 mt-0.5 shrink-0 text-brand" fill="currentColor">
                     <path d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 011.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" />

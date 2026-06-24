@@ -10,7 +10,7 @@ import { ProductTour } from '@components/landing/ProductTour';
 import { Solution } from '@components/landing/Solution';
 import { useEffect } from 'react';
 
-const PAGE_TITLE = 'Daitx CRM — Gestão simples para quem executa projetos';
+const PAGE_TITLE = 'Domidy CRM — Gestão simples para quem executa projetos';
 
 export function LandingPage() {
   useEffect(() => {

@@ -1,4 +1,5 @@
-import { Alert, Box, CircularProgress, Snackbar } from '@mui/material';
+import { Alert, Box, CircularProgress, Link, Snackbar } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { PageHeader } from '@components/common/PageHeader';
 import { TenantFiscalForm } from '@components/forms/TenantFiscalForm';
 import type { TenantFiscalFormData } from '@components/forms/schemas';
@@ -99,6 +100,14 @@ export function TenantFiscalProfilePage() {
           nota fiscal.
         </Alert>
       )}
+
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Configure também os{' '}
+        <Link component={RouterLink} to="/perfil/templates-orcamento">
+          templates de e-mail
+        </Link>{' '}
+        para agilizar o envio de propostas aos clientes.
+      </Alert>
 
       <TenantFiscalForm defaultValues={fiscalInfo} loading={saving} onSubmit={(d) => void handleSubmit(d)} />
 

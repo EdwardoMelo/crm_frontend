@@ -61,7 +61,7 @@ export function LoginPage() {
       <Card sx={{ width: '100%', maxWidth: 420 }}>
         <CardContent sx={{ p: 4 }}>
           <Typography variant="h4" gutterBottom>
-            CRM Financeiro
+            Domidy CRM
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Acesse sua conta para continuar

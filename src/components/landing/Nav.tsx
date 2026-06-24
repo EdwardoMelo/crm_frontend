@@ -8,7 +8,7 @@ export function Nav() {
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
             D
           </div>
-          <span className="font-semibold tracking-tight text-foreground">Daitx CRM</span>
+          <span className="font-semibold tracking-tight text-foreground">Domidy CRM</span>
         </a>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
           <a href="#solucao" className="hover:text-foreground transition-colors">Plataforma</a>

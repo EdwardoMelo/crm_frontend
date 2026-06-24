@@ -184,3 +184,26 @@ export interface UpsertTenantFiscalInfoRequest {
   uf?: string;
   codigoIbgeMunicipio?: string;
 }
+
+export interface SendBudgetEmailRequest {
+  assunto: string;
+  corpo: string;
+  templateId?: number;
+  saveAsTemplate?: boolean;
+  templateNome?: string;
+}
+
+export interface CreateBudgetEmailTemplateRequest {
+  nome: string;
+  assunto: string;
+  corpo: string;
+  variaveis?: string[];
+}
+
+export type UpdateBudgetEmailTemplateRequest = Partial<CreateBudgetEmailTemplateRequest>;
+
+export interface PreviewBudgetEmailTemplateRequest {
+  budgetId: number;
+  assunto: string;
+  corpo: string;
+}

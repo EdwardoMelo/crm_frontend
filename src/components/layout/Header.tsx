@@ -16,7 +16,7 @@ export function Header() {
 
   const title =
     routeTitles[location.pathname] ??
-    (location.pathname.includes('/projetos/') ? 'Detalhes do Projeto' : 'CRM Financeiro');
+    (location.pathname.includes('/projetos/') ? 'Detalhes do Projeto' : 'Domidy CRM');
 
   return (
     <AppBar position="sticky" color="default" elevation={0}>

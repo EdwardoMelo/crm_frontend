@@ -1,14 +1,16 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import EmailIcon from '@mui/icons-material/Email';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { Button, Dialog, DialogTitle, IconButton, Stack } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
-import { BudgetForm } from '@components/forms/BudgetForm';
+import { BudgetForm, type BudgetFileAction } from '@components/forms/BudgetForm';
 import type { BudgetFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { BudgetSendEmailDialog } from '@components/dialogs/BudgetSendEmailDialog';
 import { ConversionCashFlowDialog } from '@components/dialogs/ConversionCashFlowDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { BudgetDetailContent } from '@components/dialogs/details/BudgetDetailContent';
@@ -26,7 +28,8 @@ import { createCashFlow } from '@store/slices/cashflow/cashFlowThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
-import type { BudgetResponse, ProjectResponse } from '@app-types/response';
+import type { BudgetFileResponse, BudgetResponse, ProjectResponse } from '@app-types/response';
+import { BudgetService } from '@services/BudgetService';
 import { CashFlowService } from '@services/CashFlowService';
 import { getErrorMessage } from '@utils/index';
 import { openRowDetail, stopRowClick } from '@utils/dataGrid';
@@ -49,12 +52,44 @@ export function BudgetsPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState<BudgetResponse | null>(null);
   const [detailItem, setDetailItem] = useState<BudgetResponse | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailBudget, setEmailBudget] = useState<BudgetResponse | null>(null);
+  const [detailFile, setDetailFile] = useState<BudgetFileResponse | null>(null);
+  const [formFile, setFormFile] = useState<BudgetFileResponse | null>(null);
   const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(budgetServerSort);
+
+  const canSendEmail = (status: BudgetResponse['status']) =>
+    status !== 'CANCELADO' && status !== 'REPROVADO' && status !== 'CONVERTIDO';
+
+  const openEmailDialog = (budget: BudgetResponse) => {
+    setEmailBudget(budget);
+    setEmailOpen(true);
+  };
 
   useEffect(() => {
     void dispatch(fetchBudgets(sortParams));
     void dispatch(fetchClients());
   }, [dispatch, sortParams]);
+
+  useEffect(() => {
+    if (!detailItem) {
+      setDetailFile(null);
+      return;
+    }
+    void BudgetService.getFile(detailItem.id)
+      .then(setDetailFile)
+      .catch(() => setDetailFile(null));
+  }, [detailItem]);
+
+  useEffect(() => {
+    if (!formOpen || !selected) {
+      setFormFile(null);
+      return;
+    }
+    void BudgetService.getFile(selected.id)
+      .then(setFormFile)
+      .catch(() => setFormFile(null));
+  }, [formOpen, selected]);
 
   const clientMap = useMemo(
     () => new Map(clients.map((c) => [c.id, c.nome])),
@@ -96,7 +131,7 @@ export function BudgetsPage() {
     {
       field: 'actions',
       headerName: 'Ações',
-      width: 160,
+      width: 200,
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
@@ -104,6 +139,16 @@ export function BudgetsPage() {
           <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
             <EditIcon fontSize="small" />
           </IconButton>
+          {canSendEmail(row.status) && (
+            <IconButton
+              size="small"
+              color="primary"
+              title="Enviar por e-mail"
+              onClick={stopRowClick(() => openEmailDialog(row))}
+            >
+              <EmailIcon fontSize="small" />
+            </IconButton>
+          )}
           {row.status !== 'CONVERTIDO' && (
             <IconButton
               size="small"
@@ -126,7 +171,7 @@ export function BudgetsPage() {
     },
   ];
 
-  const handleSubmit = async (data: BudgetFormData) => {
+  const handleSubmit = async (data: BudgetFormData, fileAction?: BudgetFileAction) => {
     const payload = {
       ...data,
       dataValidade: data.dataValidade || undefined,
@@ -135,13 +180,28 @@ export function BudgetsPage() {
       ? await dispatch(updateBudget({ id: selected.id, data: payload }))
       : await dispatch(createBudget(payload));
 
-    if (createBudget.fulfilled.match(result) || updateBudget.fulfilled.match(result)) {
-      dispatch(showNotification({ message: 'Orçamento salvo com sucesso', severity: 'success' }));
-      setFormOpen(false);
-      setSelected(null);
-    } else {
+    if (!createBudget.fulfilled.match(result) && !updateBudget.fulfilled.match(result)) {
       dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+      return;
     }
+
+    const budgetId = selected?.id ?? (result.payload as BudgetResponse).id;
+
+    try {
+      if (fileAction?.file) {
+        await BudgetService.uploadFile(budgetId, fileAction.file);
+      } else if (fileAction?.remove) {
+        await BudgetService.deleteFile(budgetId);
+      }
+    } catch (error) {
+      dispatch(showNotification({ message: getErrorMessage(error), severity: 'error' }));
+      return;
+    }
+
+    dispatch(showNotification({ message: 'Orçamento salvo com sucesso', severity: 'success' }));
+    setFormOpen(false);
+    setSelected(null);
+    setFormFile(null);
   };
 
   const handleDelete = async () => {
@@ -254,6 +314,17 @@ export function BudgetsPage() {
         footer={
           <>
             <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            {detailItem && canSendEmail(detailItem.status) && (
+              <Button
+                startIcon={<EmailIcon />}
+                onClick={() => {
+                  openEmailDialog(detailItem);
+                  setDetailOpen(false);
+                }}
+              >
+                Enviar e-mail
+              </Button>
+            )}
             <Button
               variant="contained"
               startIcon={<EditIcon />}
@@ -274,6 +345,7 @@ export function BudgetsPage() {
           <BudgetDetailContent
             budget={detailItem}
             clientName={clientMap.get(detailItem.clienteId)}
+            arquivo={detailFile}
           />
         )}
       </RecordDetailDialog>
@@ -281,11 +353,16 @@ export function BudgetsPage() {
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{selected ? 'Editar orçamento' : 'Novo orçamento'}</DialogTitle>
         <BudgetForm
+          key={selected?.id ?? 'new'}
           clients={clients}
           defaultValues={selected ?? undefined}
+          existingFile={formFile}
           loading={saving}
-          onSubmit={handleSubmit}
-          onCancel={() => setFormOpen(false)}
+          onSubmit={(data, fileAction) => void handleSubmit(data, fileAction)}
+          onCancel={() => {
+            setFormOpen(false);
+            setFormFile(null);
+          }}
         />
       </Dialog>
 
@@ -316,6 +393,19 @@ export function BudgetsPage() {
         onClose={() => {
           setConversionCashFlowOpen(false);
           setConvertedProject(null);
+        }}
+      />
+
+      <BudgetSendEmailDialog
+        open={emailOpen}
+        budget={emailBudget}
+        onClose={() => {
+          setEmailOpen(false);
+          setEmailBudget(null);
+        }}
+        onSent={() => {
+          dispatch(showNotification({ message: 'E-mail enviado com sucesso', severity: 'success' }));
+          void dispatch(fetchBudgets(sortParams));
         }}
       />
     </>

@@ -266,3 +266,83 @@ export interface ApiErrorBody {
   timestamp: string;
   path: string;
 }
+
+export interface BudgetFileResponse {
+  id: number;
+  budgetId: number;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  createdAt: string;
+}
+
+export interface BudgetEmailEmpresaContext {
+  nome: string;
+  razaoSocial: string | null;
+  nomeFantasia: string | null;
+  cnpj: string | null;
+  email: string | null;
+  telefone: string | null;
+  endereco: string | null;
+}
+
+export interface BudgetEmailClienteContext {
+  nome: string;
+  email: string;
+  telefone: string | null;
+  empresa: string | null;
+  documento: string | null;
+}
+
+export interface BudgetEmailOrcamentoContext {
+  titulo: string;
+  valor: number;
+  valorFormatado: string;
+  descricao: string | null;
+  validade: string | null;
+  validadeFormatada: string | null;
+}
+
+export interface BudgetEmailUsuarioContext {
+  nome: string;
+  email: string;
+}
+
+export interface BudgetEmailTemplateResponse {
+  id: number;
+  nome: string;
+  assunto: string;
+  corpo: string;
+  variaveis: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetEmailContextResponse {
+  empresa: BudgetEmailEmpresaContext;
+  cliente: BudgetEmailClienteContext;
+  orcamento: BudgetEmailOrcamentoContext;
+  usuario: BudgetEmailUsuarioContext;
+  arquivo: BudgetFileResponse | null;
+  templates: BudgetEmailTemplateResponse[];
+  assuntoSugerido: string;
+  destinatario: string;
+}
+
+export interface BudgetEmailTemplatePreviewResponse {
+  assunto: string;
+  corpo: string;
+  variaveis: string[];
+}
+
+export interface SendBudgetEmailResultResponse {
+  emailLogId: number;
+  budgetStatus: string;
+  modoAnexo: 'ANEXO' | 'LINK';
+}
+
+export interface BudgetEmailVariableOption {
+  key: string;
+  label: string;
+}

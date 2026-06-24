@@ -10,7 +10,7 @@ export function Footer() {
               D
             </div>
             <div>
-              <div className="font-semibold tracking-tight text-foreground">Daitx CRM</div>
+              <div className="font-semibold tracking-tight text-foreground">Domidy CRM</div>
               <div className="text-xs text-muted-foreground">
                 Gestão simples para empresas que querem crescer.
               </div>
@@ -23,7 +23,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row justify-between gap-3 text-xs text-muted-foreground">
-          <div>© {new Date().getFullYear()} Daitx CRM. Todos os direitos reservados.</div>
+          <div>© {new Date().getFullYear()} Domidy CRM. Todos os direitos reservados.</div>
           <div>Feito com cuidado para pequenas empresas brasileiras.</div>
         </div>
       </div>

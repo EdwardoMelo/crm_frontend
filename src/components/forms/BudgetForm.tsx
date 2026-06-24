@@ -1,15 +1,34 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import CloseIcon from '@mui/icons-material/Close';
+import {
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+  IconButton,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { FormSelect, FormTextField } from '@components/forms/fields';
 import { budgetSchema, type BudgetFormData } from '@components/forms/schemas';
-import type { BudgetResponse, ClientResponse } from '@app-types/response';
+import { formatFileSize, getFileIcon } from '@components/files/fileUtils';
+import type { BudgetFileResponse, BudgetResponse, ClientResponse } from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
+import { useRef, useState } from 'react';
+
+export interface BudgetFileAction {
+  file?: File;
+  remove?: boolean;
+}
 
 interface BudgetFormProps {
   clients: ClientResponse[];
   defaultValues?: Partial<BudgetResponse>;
+  existingFile?: BudgetFileResponse | null;
   loading?: boolean;
-  onSubmit: (data: BudgetFormData) => void;
+  onSubmit: (data: BudgetFormData, fileAction?: BudgetFileAction) => void;
   onCancel: () => void;
 }
 
@@ -21,7 +40,18 @@ const statusOptions = [
   { value: 'CANCELADO' as const, label: 'Cancelado' },
 ];
 
-export function BudgetForm({ clients, defaultValues, loading, onSubmit, onCancel }: BudgetFormProps) {
+export function BudgetForm({
+  clients,
+  defaultValues,
+  existingFile,
+  loading,
+  onSubmit,
+  onCancel,
+}: BudgetFormProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [budgetFile, setBudgetFile] = useState<File | null>(null);
+  const [removeFile, setRemoveFile] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -39,8 +69,32 @@ export function BudgetForm({ clients, defaultValues, loading, onSubmit, onCancel
     },
   });
 
+  const displayedFile =
+    !removeFile && !budgetFile && existingFile
+      ? {
+          fileName: existingFile.fileName,
+          mimeType: existingFile.mimeType,
+          sizeBytes: existingFile.sizeBytes,
+        }
+      : budgetFile
+        ? {
+            fileName: budgetFile.name,
+            mimeType: budgetFile.type,
+            sizeBytes: budgetFile.size,
+          }
+        : null;
+
+  const handleFormSubmit = (data: BudgetFormData) => {
+    const fileAction: BudgetFileAction | undefined = budgetFile
+      ? { file: budgetFile }
+      : removeFile
+        ? { remove: true }
+        : undefined;
+    onSubmit(data, fileAction);
+  };
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(handleFormSubmit)}>
       <DialogContent sx={{ pt: 1 }}>
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -96,6 +150,80 @@ export function BudgetForm({ clients, defaultValues, loading, onSubmit, onCancel
           </Grid>
           <Grid size={12}>
             <FormTextField label="Descrição" multiline minRows={3} {...register('descricao')} />
+          </Grid>
+          <Grid size={12}>
+            <Typography variant="subtitle2" gutterBottom>
+              PDF do orçamento
+            </Typography>
+            <Box
+              sx={{
+                p: 1.5,
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 2,
+              }}
+            >
+              {displayedFile ? (
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  {(() => {
+                    const FileIcon = getFileIcon(displayedFile.mimeType);
+                    return <FileIcon color="primary" fontSize="small" />;
+                  })()}
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="body2" noWrap>
+                      {displayedFile.fileName}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {formatFileSize(displayedFile.sizeBytes)}
+                      {budgetFile ? ' · novo anexo' : ''}
+                    </Typography>
+                  </Box>
+                  <IconButton
+                    size="small"
+                    color="error"
+                    aria-label="Remover PDF do orçamento"
+                    onClick={() => {
+                      setBudgetFile(null);
+                      if (existingFile) {
+                        setRemoveFile(true);
+                      }
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  Anexe o PDF do orçamento para uso em e-mails e na variável{' '}
+                  <Typography component="span" variant="body2" sx={{ fontFamily: 'monospace' }}>
+                    {'{{orcamento.linkArquivo}}'}
+                  </Typography>
+                  . Máx. 10 MB.
+                </Typography>
+              )}
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AttachFileIcon />}
+                sx={{ mt: displayedFile ? 1.5 : 1 }}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {displayedFile ? 'Substituir PDF' : 'Anexar PDF'}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                hidden
+                accept=".pdf,application/pdf"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setBudgetFile(file);
+                  setRemoveFile(false);
+                }}
+              />
+            </Box>
           </Grid>
         </Grid>
       </DialogContent>

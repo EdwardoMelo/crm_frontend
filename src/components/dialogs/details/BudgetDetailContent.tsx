@@ -1,17 +1,18 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import { DetailField } from '@components/dialogs/DetailField';
 import { DetailSection } from '@components/dialogs/DetailSection';
 import { StatusChip } from '@components/common/StatusChip';
-import type { BudgetResponse } from '@app-types/response';
+import type { BudgetFileResponse, BudgetResponse } from '@app-types/response';
 import { budgetStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, formatDateTime } from '@utils/index';
 
 interface BudgetDetailContentProps {
   budget: BudgetResponse;
   clientName?: string;
+  arquivo?: BudgetFileResponse | null;
 }
 
-export function BudgetDetailContent({ budget, clientName }: BudgetDetailContentProps) {
+export function BudgetDetailContent({ budget, clientName, arquivo }: BudgetDetailContentProps) {
   return (
     <>
       <DetailSection title="Proposta">
@@ -28,6 +29,17 @@ export function BudgetDetailContent({ budget, clientName }: BudgetDetailContentP
           }
         />
         <DetailField label="Validade" value={formatDate(budget.dataValidade)} />
+        {arquivo && (
+          <DetailField
+            label="PDF do orçamento"
+            value={
+              <Link href={arquivo.downloadUrl} target="_blank" rel="noopener noreferrer">
+                {arquivo.fileName}
+              </Link>
+            }
+            fullWidth
+          />
+        )}
       </DetailSection>
 
       {budget.descricao && (

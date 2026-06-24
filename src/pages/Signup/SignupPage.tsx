@@ -81,7 +81,7 @@ export function SignupPage() {
       <Card sx={{ width: '100%', maxWidth: 480 }}>
         <CardContent sx={{ p: 4 }}>
           <Typography variant="h5" sx={{ fontWeight: 800, color: 'primary.main', mb: 0.5 }}>
-            Daitx CRM
+            Domidy CRM
           </Typography>
           <Typography variant="h6" gutterBottom>
             Criar conta

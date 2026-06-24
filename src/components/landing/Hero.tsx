@@ -17,7 +17,7 @@ export function Hero() {
             Controle clientes, projetos e finanças em um único lugar.
           </h1>
           <p className="mt-6 text-lg text-muted-foreground text-balance max-w-2xl mx-auto animate-fade-up delay-200">
-            O Daitx CRM organiza a operação e o fluxo financeiro da sua empresa — sem
+            O Domidy CRM organiza a operação e o fluxo financeiro da sua empresa — sem
             planilhas, sem ERPs complexos, sem curva de aprendizado.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 animate-fade-up delay-300">

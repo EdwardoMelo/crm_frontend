@@ -1,6 +1,7 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import BadgeIcon from '@mui/icons-material/Badge';
 import BusinessIcon from '@mui/icons-material/Business';
+import EmailIcon from '@mui/icons-material/Email';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -34,6 +35,7 @@ const iconMap = {
   AccountBalance: AccountBalanceIcon,
   Badge: BadgeIcon,
   Business: BusinessIcon,
+  Email: EmailIcon,
 };
 
 interface SidebarProps {
@@ -47,6 +49,14 @@ export function Sidebar({ collapsed: collapsedProp, onNavigate }: SidebarProps) 
   const { sidebarCollapsed } = useAppSelector((state) => state.layout);
   const collapsed = collapsedProp ?? sidebarCollapsed;
   const width = collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH;
+
+  const activeMenuPath = menuItems
+    .filter(
+      ({ path }) =>
+        location.pathname === path || location.pathname.startsWith(`${path}/`),
+    )
+    .map(({ path }) => path)
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <Box
@@ -63,12 +73,12 @@ export function Sidebar({ collapsed: collapsedProp, onNavigate }: SidebarProps) 
       <Box sx={{ px: collapsed ? 1 : 2.5, py: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
         {!collapsed && (
           <Typography variant="h6" sx={{ fontWeight: 700 }} color="primary.main" noWrap>
-            CRM Financeiro
+            Domidy CRM
           </Typography>
         )}
         {collapsed && (
           <Typography variant="h6" sx={{ fontWeight: 700, mx: 'auto' }} color="primary.main">
-            C
+            D
           </Typography>
         )}
       </Box>
@@ -76,10 +86,7 @@ export function Sidebar({ collapsed: collapsedProp, onNavigate }: SidebarProps) 
       <List sx={{ flex: 1, py: 1, px: 1 }}>
         {menuItems.map((item) => {
           const Icon = iconMap[item.icon];
-          const active =
-            item.path === '/dashboard'
-              ? location.pathname === '/dashboard'
-              : location.pathname.startsWith(item.path);
+          const active = item.path === activeMenuPath;
 
           const button = (
             <ListItemButton
