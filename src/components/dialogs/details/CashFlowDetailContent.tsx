@@ -7,7 +7,8 @@ import { StatusChip } from '@components/common/StatusChip';
 import { FilePreviewDialog } from '@components/files/FilePreviewDialog';
 import { canPreview, formatFileSize, getFileIcon } from '@components/files/fileUtils';
 import type { CashFlowResponse } from '@app-types/response';
-import { cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
+import { CashFlowTypeChip } from '@components/cashflow/CashFlowTypeChip';
+import { cashFlowStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, formatDateTime } from '@utils/index';
 import { useState } from 'react';
 
@@ -36,7 +37,7 @@ export function CashFlowDetailContent({
         <DetailField
           label="Tipo"
           value={
-            <StatusChip label={cashFlowTypeLabels[cashFlow.tipo]} />
+            <CashFlowTypeChip type={cashFlow.tipo} />
           }
         />
         <DetailField

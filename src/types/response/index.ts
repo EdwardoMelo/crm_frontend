@@ -175,6 +175,13 @@ export interface InstallmentPlanResponse {
   updatedAt: string;
 }
 
+export interface DashboardMonthSummaryResponse {
+  month: number;
+  receita: number;
+  despesa: number;
+  lucro: number;
+}
+
 export interface DashboardSummaryResponse {
   receitaMes: number;
   despesaMes: number;
@@ -183,6 +190,7 @@ export interface DashboardSummaryResponse {
   contasPagar: number;
   clientesAtivos: number;
   projetosAtivos: number;
+  monthlyBreakdown?: DashboardMonthSummaryResponse[];
 }
 
 export interface AdminTenantRow {
@@ -345,4 +353,10 @@ export interface SendBudgetEmailResultResponse {
 export interface EmailTemplateVariableOption {
   key: string;
   label: string;
+}
+
+export interface SuggestEmailTemplateResponse {
+  assunto: string;
+  corpo: string;
+  variaveis: string[];
 }

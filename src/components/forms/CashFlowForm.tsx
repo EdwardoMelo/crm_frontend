@@ -127,10 +127,7 @@ export function CashFlowForm({
     <form
       onSubmit={handleSubmit((data) =>
         onSubmit(
-          {
-            ...data,
-            dataCompetencia: data.dataPagamento || data.dataCompetencia,
-          },
+          data,
           invoiceFile
             ? { file: invoiceFile }
             : removeInvoice && defaultValues?.notaFiscal
@@ -189,9 +186,21 @@ export function CashFlowForm({
               )}
             />
           </Grid>
-          <input type="hidden" {...register('dataCompetencia')} />
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormTextField label="Data pagamento" type="date" {...register('dataPagamento')} />
+            <FormTextField
+              label="Data de competência"
+              type="date"
+              {...register('dataCompetencia')}
+              error={!!errors.dataCompetencia}
+              helperText={errors.dataCompetencia?.message}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <FormTextField
+              label="Data pagamento"
+              type="date"
+              {...register('dataPagamento')}
+            />
           </Grid>
           <Grid size={12}>
             <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: '0.06em' }}>

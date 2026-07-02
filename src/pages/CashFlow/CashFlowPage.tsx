@@ -1,5 +1,4 @@
 import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import FilterListOffIcon from '@mui/icons-material/FilterListOff';
@@ -26,7 +25,8 @@ import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { CashFlowDetailContent } from '@components/dialogs/details/CashFlowDetailContent';
-import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
+import { cashFlowActionsColumn, cashFlowNotaFiscalColumn, cashFlowTypeColumn } from '@components/cashflow/cashFlowColumns';
+import { CashFlowRegisterPaymentButton } from '@components/cashflow/CashFlowRegisterPaymentButton';
 import { CashFlowPeriodMenu } from '@components/cashflow/CashFlowPeriodMenu';
 import { CashFlowSubNav } from '@components/cashflow/CashFlowSubNav';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
@@ -51,14 +51,15 @@ import {
 } from '@store/slices/cashflow/cashFlowListFilters';
 import type { CashFlowResponse } from '@app-types/response';
 import type { CashFlowSourceType, CashFlowStatus, CashFlowType } from '@app-types/enums';
-import { openRowDetail, stopRowClick } from '@utils/dataGrid';
+import { openRowDetail } from '@utils/dataGrid';
 import { formatCashFlowPeriodLabel } from '@utils/cashFlowPeriod';
 import { buildAllCategoryFilterOptions, buildCategoryOptions } from '@utils/cashFlowCategories';
 import { apiSortToGridModel, gridSortModelToApiFilters } from '@utils/cashFlowServerSort';
-import { cashFlowSourceTypeLabels, cashFlowStatusLabels, cashFlowTypeLabels } from '@utils/statusLabels';
+import { cashFlowSourceTypeLabels, cashFlowStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate, getErrorMessage } from '@utils/index';
 import { CashFlowService } from '@services/CashFlowService';
 import { useCashFlowCategoryOptions } from '@hooks/useCashFlowCategoryOptions';
+import { useRegisterCashFlowPayment } from '@hooks/useRegisterCashFlowPayment';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function CashFlowPage() {
@@ -147,6 +148,20 @@ export function CashFlowPage() {
     void dispatch(fetchCashFlows(apiFilters));
   }, [dispatch, apiFilters]);
 
+  const { registerPayment, payingId } = useRegisterCashFlowPayment(() => {
+    reloadCashFlows();
+  });
+
+  const handleRegisterPayment = useCallback(
+    async (row: CashFlowResponse) => {
+      const updated = await registerPayment(row.id);
+      if (updated && detailItem?.id === row.id) {
+        setDetailItem(updated);
+      }
+    },
+    [registerPayment, detailItem?.id],
+  );
+
   useEffect(() => {
     reloadCashFlows();
   }, [reloadCashFlows]);
@@ -172,15 +187,7 @@ export function CashFlowPage() {
       width: 130,
       valueFormatter: (value) => formatCurrency(value as number),
     },
-    {
-      field: 'tipo',
-      headerName: 'Tipo',
-      width: 110,
-      sortable: false,
-      renderCell: ({ value }) => (
-        <StatusChip label={cashFlowTypeLabels[value as keyof typeof cashFlowTypeLabels]} />
-      ),
-    },
+    cashFlowTypeColumn(),
     {
       field: 'status',
       headerName: 'Status',
@@ -229,27 +236,12 @@ export function CashFlowPage() {
       valueFormatter: (value) => (value ? formatDate(value as string) : '—'),
     },
     cashFlowNotaFiscalColumn(),
-    {
-      field: 'actions',
-      headerName: 'Ações',
-      width: 100,
-      sortable: false,
-      filterable: false,
-      renderCell: ({ row }) => (
-        <Stack direction="row" spacing={0.5} className="row-actions-cell">
-          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
-            <EditIcon fontSize="small" />
-          </IconButton>
-          <IconButton
-            size="small"
-            color="error"
-            onClick={stopRowClick(() => { setSelected(row); setDeleteOpen(true); })}
-          >
-            <DeleteIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      ),
-    },
+    cashFlowActionsColumn({
+      onPay: (row) => { void handleRegisterPayment(row); },
+      onEdit: (row) => { setSelected(row); setFormOpen(true); },
+      onDelete: (row) => { setSelected(row); setDeleteOpen(true); },
+      payingId,
+    }),
   ];
 
   const handleSubmit = async (data: CashFlowFormData, invoice?: CashFlowInvoiceAction) => {
@@ -520,6 +512,13 @@ export function CashFlowPage() {
         footer={
           <>
             <Button onClick={() => setDetailOpen(false)}>Fechar</Button>
+            {detailItem && (
+              <CashFlowRegisterPaymentButton
+                cashFlow={detailItem}
+                loading={payingId === detailItem.id}
+                onRegisterPayment={() => { void handleRegisterPayment(detailItem); }}
+              />
+            )}
             <Button
               variant="contained"
               startIcon={<EditIcon />}

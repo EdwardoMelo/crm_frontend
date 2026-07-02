@@ -3,22 +3,16 @@ import {
   Alert,
   Box,
   Button,
-  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
-  FormControlLabel,
   Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
   Typography,
 } from '@mui/material';
 import { CopyableField } from '@components/common/CopyableField';
+import { FormSelect, FormTextField } from '@components/forms/fields';
 import { EmailTemplateService } from '@services/EmailTemplateService';
 import { BudgetService } from '@services/BudgetService';
 import type { BudgetResponse } from '@app-types/response';
@@ -49,8 +43,6 @@ export function BudgetSendEmailDialog({
   const [assunto, setAssunto] = useState('');
   const [corpo, setCorpo] = useState('');
   const [templateId, setTemplateId] = useState<number | ''>('');
-  const [saveAsTemplate, setSaveAsTemplate] = useState(false);
-  const [templateNome, setTemplateNome] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [preview, setPreview] = useState<EmailTemplatePreviewResponse | null>(null);
@@ -66,8 +58,6 @@ export function BudgetSendEmailDialog({
       setAssunto(data.assuntoSugerido);
       setCorpo('');
       setTemplateId('');
-      setSaveAsTemplate(false);
-      setTemplateNome('');
       setFile(null);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -82,8 +72,8 @@ export function BudgetSendEmailDialog({
     }
   }, [open, budget, loadContext]);
 
-  const handleTemplateChange = (id: number | '') => {
-    setTemplateId(id);
+  const handleTemplateChange = (id: number | undefined) => {
+    setTemplateId(id ?? '');
     if (!id || !context) return;
     const template = context.templates.find((t) => t.id === id);
     if (template) {
@@ -123,8 +113,6 @@ export function BudgetSendEmailDialog({
           assunto,
           corpo,
           templateId: templateId === '' ? undefined : templateId,
-          saveAsTemplate,
-          templateNome: saveAsTemplate ? templateNome : undefined,
         },
         file ?? undefined,
       );
@@ -191,86 +179,84 @@ export function BudgetSendEmailDialog({
               </Grid>
 
               <Grid size={{ xs: 12 }}>
-                <FormControl fullWidth sx={{ mb: 2 }}>
-                  <InputLabel id="template-select-label">Template (opcional)</InputLabel>
-                  <Select
-                    labelId="template-select-label"
-                    label="Template (opcional)"
-                    value={templateId}
-                    onChange={(e) => handleTemplateChange(e.target.value as number | '')}
-                  >
-                    <MenuItem value="">Nenhum</MenuItem>
-                    {context.templates.map((template) => (
-                      <MenuItem key={template.id} value={template.id}>
-                        {template.nome}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-                <TextField
-                  fullWidth
-                  label="Destinatário"
-                  value={context.destinatario}
-                  disabled
-                  sx={{ mb: 2 }}
-                />
-
-                <TextField
-                  fullWidth
-                  label="Assunto"
-                  value={assunto}
-                  onChange={(e) => setAssunto(e.target.value)}
-                  sx={{ mb: 2 }}
-                />
-
-                <TextField
-                  fullWidth
-                  label="Corpo do e-mail"
-                  value={corpo}
-                  onChange={(e) => setCorpo(e.target.value)}
-                  multiline
-                  minRows={8}
-                  placeholder="Escreva o corpo do e-mail. Use os dados ao lado para copiar e colar."
-                  sx={{ mb: 2 }}
-                />
-
-                <Box sx={{ mb: 2 }}>
-                  <Button variant="outlined" component="label" startIcon={<AttachFileIcon />}>
-                    {file ? file.name : context.arquivo ? 'Substituir PDF' : 'Anexar PDF do orçamento'}
-                    <input type="file" hidden accept="application/pdf" onChange={handleFileChange} />
-                  </Button>
-                  {context.arquivo && !file && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                      Arquivo salvo: {context.arquivo.fileName}
-                    </Typography>
-                  )}
-                </Box>
-
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={saveAsTemplate}
-                      onChange={(e) => setSaveAsTemplate(e.target.checked)}
+                <Grid container spacing={2.5}>
+                  <Grid size={12}>
+                    <FormSelect
+                      label="Template (opcional)"
+                      value={templateId === '' ? undefined : templateId}
+                      onChange={handleTemplateChange}
+                      options={context.templates.map((template) => ({
+                        value: template.id,
+                        label: template.nome,
+                      }))}
+                      emptyOption="Nenhum"
                     />
-                  }
-                  label="Salvar como template após enviar"
-                />
-
-                {saveAsTemplate && (
-                  <TextField
-                    fullWidth
-                    label="Nome do template"
-                    value={templateNome}
-                    onChange={(e) => setTemplateNome(e.target.value)}
-                    sx={{ mt: 1 }}
-                  />
-                )}
+                  </Grid>
+                  <Grid size={12}>
+                    <FormTextField
+                      label="Destinatário"
+                      name="destinatario"
+                      value={context.destinatario}
+                      disabled
+                    />
+                  </Grid>
+                  <Grid size={12}>
+                    <FormTextField
+                      label="Assunto"
+                      name="assunto"
+                      value={assunto}
+                      onChange={(e) => setAssunto(e.target.value)}
+                    />
+                  </Grid>
+                  <Grid size={12}>
+                    <FormTextField
+                      label="Corpo do e-mail"
+                      name="corpo"
+                      value={corpo}
+                      onChange={(e) => setCorpo(e.target.value)}
+                      multiline
+                      minRows={8}
+                      placeholder="Escreva o corpo do e-mail. Use os dados ao lado para copiar e colar."
+                    />
+                  </Grid>
+                  <Grid size={12}>
+                    <Typography variant="subtitle2" gutterBottom>
+                      PDF do orçamento
+                    </Typography>
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 2,
+                      }}
+                    >
+                      {file || context.arquivo ? (
+                        <Typography variant="body2" sx={{ mb: 1 }}>
+                          {file?.name ?? context.arquivo?.fileName}
+                        </Typography>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                          Anexe o PDF do orçamento antes de enviar.
+                        </Typography>
+                      )}
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        component="label"
+                        startIcon={<AttachFileIcon />}
+                      >
+                        {file || context.arquivo ? 'Substituir PDF' : 'Anexar PDF'}
+                        <input type="file" hidden accept="application/pdf" onChange={handleFileChange} />
+                      </Button>
+                    </Box>
+                  </Grid>
+                </Grid>
               </Grid>
             </Grid>
           ) : null}
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
           <Button onClick={onClose} disabled={sending}>
             Cancelar
           </Button>

@@ -63,7 +63,7 @@ export function FixedExpenseForm({
   useEffect(() => {
     if (!open) return;
 
-    if (isEdit && defaultValues) {
+    if (defaultValues) {
       const startsOn = defaultValues.startsOn?.slice(0, 10) ?? '';
       const endsOn = defaultValues.endsOn?.slice(0, 10) ?? '';
       reset({
@@ -92,7 +92,7 @@ export function FixedExpenseForm({
       employeeId: undefined,
     });
     setVigencyPreset('1m');
-  }, [open, defaultValues, reset, isEdit]);
+  }, [open, defaultValues, reset]);
 
   const watchedStartsOn = useWatch({ control, name: 'startsOn' });
   const watchedEndsOn = useWatch({ control, name: 'endsOn' });

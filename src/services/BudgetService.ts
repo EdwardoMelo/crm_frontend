@@ -66,12 +66,6 @@ export class BudgetService {
     if (payload.templateId !== undefined) {
       formData.append('templateId', String(payload.templateId));
     }
-    if (payload.saveAsTemplate) {
-      formData.append('saveAsTemplate', 'true');
-    }
-    if (payload.templateNome) {
-      formData.append('templateNome', payload.templateNome);
-    }
     if (file) {
       formData.append('file', file);
     }

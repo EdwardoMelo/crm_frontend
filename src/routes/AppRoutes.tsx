@@ -13,6 +13,7 @@ import { EmployeesPage } from '@pages/Employees/EmployeesPage';
 import { LandingPage } from '@pages/Landing/LandingPage';
 import { LoginPage } from '@pages/Login/LoginPage';
 import { TenantFiscalProfilePage } from '@pages/Profile/TenantFiscalProfilePage';
+import { EmailTemplateEditorPage } from '@pages/Profile/EmailTemplateEditorPage';
 import { EmailTemplatesPage } from '@pages/Profile/EmailTemplatesPage';
 import { ProjectDetailPage } from '@pages/Projects/ProjectDetailPage';
 import { ProjectsPage } from '@pages/Projects/ProjectsPage';
@@ -88,6 +89,9 @@ export function AppRoutes() {
           <Route path="funcionarios" element={<EmployeesPage />} />
           <Route path="perfil" element={<TenantFiscalProfilePage />} />
           <Route path="perfil/templates-email" element={<EmailTemplatesPage />} />
+          <Route path="perfil/templates-email/novo" element={<EmailTemplateEditorPage />} />
+          <Route path="perfil/templates-email/:id/editar" element={<EmailTemplateEditorPage />} />
+          <Route path="perfil/templates-email/:id" element={<EmailTemplateEditorPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

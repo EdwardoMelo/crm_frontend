@@ -93,6 +93,11 @@ export interface CashFlowListFilters {
   sortOrder?: import('../enums').SortOrder;
 }
 
+export interface DashboardSummaryFilters {
+  periodStart?: string;
+  periodEnd?: string;
+}
+
 export interface CashFlowCategoryListFilters {
   tipo?: import('../enums').CashFlowType;
 }
@@ -189,8 +194,6 @@ export interface SendBudgetEmailRequest {
   assunto: string;
   corpo: string;
   templateId?: number;
-  saveAsTemplate?: boolean;
-  templateNome?: string;
 }
 
 export interface CreateEmailTemplateRequest {
@@ -205,4 +208,16 @@ export type UpdateEmailTemplateRequest = Partial<CreateEmailTemplateRequest>;
 export interface PreviewEmailTemplateRequest {
   assunto: string;
   corpo: string;
+}
+
+export type EmailTemplateTone = 'formal' | 'descontraido' | 'minimalista';
+
+export type EmailTemplateSuggestionMode = 'generate' | 'improve';
+
+export interface SuggestEmailTemplateRequest {
+  mode: EmailTemplateSuggestionMode;
+  tone: EmailTemplateTone;
+  variables: Array<{ key: string; label: string }>;
+  assuntoDraft?: string;
+  corpoDraft?: string;
 }

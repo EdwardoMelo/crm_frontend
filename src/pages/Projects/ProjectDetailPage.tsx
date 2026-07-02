@@ -3,16 +3,21 @@ import type { GridColDef } from '@mui/x-data-grid';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ProjectFilesSection } from '@components/files/ProjectFilesSection';
-import { cashFlowNotaFiscalColumn } from '@components/cashflow/cashFlowColumns';
+import {
+  cashFlowActionsColumn,
+  cashFlowNotaFiscalColumn,
+  cashFlowTypeColumn,
+} from '@components/cashflow/cashFlowColumns';
 import { VirtualizedTable } from '@components/tables/VirtualizedTable';
 import { fetchCashFlows } from '@store/slices/cashflow/cashFlowThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
 import { fetchProjectById } from '@store/slices/project/projectThunks';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { CashFlowResponse } from '@app-types/response';
-import { cashFlowStatusLabels, cashFlowTypeLabels, projectStatusLabels } from '@utils/statusLabels';
+import { cashFlowStatusLabels, projectStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
-import { useEffect, useMemo } from 'react';
+import { useRegisterCashFlowPayment } from '@hooks/useRegisterCashFlowPayment';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 export function ProjectDetailPage() {
@@ -41,6 +46,14 @@ export function ProjectDetailPage() {
     [cashFlows, projectId],
   );
 
+  const reloadCashFlows = useCallback(() => {
+    void dispatch(fetchCashFlows());
+  }, [dispatch]);
+
+  const { registerPayment, payingId } = useRegisterCashFlowPayment(() => {
+    reloadCashFlows();
+  });
+
   const columns: GridColDef<CashFlowResponse>[] = [
     { field: 'descricao', headerName: 'Descrição', flex: 1, minWidth: 180 },
     {
@@ -49,14 +62,7 @@ export function ProjectDetailPage() {
       width: 130,
       valueFormatter: (value) => formatCurrency(value as number),
     },
-    {
-      field: 'tipo',
-      headerName: 'Tipo',
-      width: 110,
-      renderCell: ({ value }) => (
-        <StatusChip label={cashFlowTypeLabels[value as keyof typeof cashFlowTypeLabels]} />
-      ),
-    },
+    cashFlowTypeColumn(),
     {
       field: 'status',
       headerName: 'Status',
@@ -74,7 +80,17 @@ export function ProjectDetailPage() {
       width: 120,
       valueFormatter: (value) => formatDate(value as string),
     },
+    {
+      field: 'dataPagamento',
+      headerName: 'Pagamento',
+      width: 120,
+      valueFormatter: (value) => (value ? formatDate(value as string) : '—'),
+    },
     cashFlowNotaFiscalColumn(),
+    cashFlowActionsColumn({
+      onPay: (row) => { void registerPayment(row.id); },
+      payingId,
+    }),
   ];
 
   if (projectLoading && !project) {

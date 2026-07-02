@@ -20,7 +20,8 @@ import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { InstallmentPlanResponse } from '@app-types/response';
 import { stopRowClick } from '@utils/dataGrid';
-import { cashFlowTypeLabels, installmentPlanStatusLabels } from '@utils/statusLabels';
+import { cashFlowTypeColumn } from '@components/cashflow/cashFlowColumns';
+import { installmentPlanStatusLabels } from '@utils/statusLabels';
 import { formatCurrency, formatDate } from '@utils/index';
 import { installmentServerSort } from '@config/entityServerSort';
 import { useServerTableSort } from '@hooks/useServerTableSort';
@@ -45,12 +46,7 @@ export function InstallmentsPage() {
 
   const columns: GridColDef<InstallmentPlanResponse>[] = [
     { field: 'description', headerName: 'Descrição', flex: 1, minWidth: 160 },
-    {
-      field: 'type',
-      headerName: 'Tipo',
-      width: 100,
-      valueFormatter: (v) => cashFlowTypeLabels[v as keyof typeof cashFlowTypeLabels],
-    },
+    { ...cashFlowTypeColumn<InstallmentPlanResponse>('type'), width: 100 },
     {
       field: 'totalAmount',
       headerName: 'Total',

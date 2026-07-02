@@ -2,12 +2,14 @@ import { api } from '@api/api';
 import type {
   CreateEmailTemplateRequest,
   PreviewEmailTemplateRequest,
+  SuggestEmailTemplateRequest,
   UpdateEmailTemplateRequest,
 } from '@app-types/request';
 import type {
   EmailTemplatePreviewResponse,
   EmailTemplateResponse,
   EmailTemplateVariableOption,
+  SuggestEmailTemplateResponse,
 } from '@app-types/response';
 
 export class EmailTemplateService {
@@ -46,6 +48,14 @@ export class EmailTemplateService {
   ): Promise<EmailTemplatePreviewResponse> {
     return api
       .post<EmailTemplatePreviewResponse>(`/budgets/${budgetId}/email-template-preview`, payload)
+      .then((r) => r.data);
+  }
+
+  static suggest(payload: SuggestEmailTemplateRequest): Promise<SuggestEmailTemplateResponse> {
+    return api
+      .post<SuggestEmailTemplateResponse>('/email-templates/suggest', payload, {
+        timeout: 90_000,
+      })
       .then((r) => r.data);
   }
 }

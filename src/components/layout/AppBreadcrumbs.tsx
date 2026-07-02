@@ -1,6 +1,6 @@
 import { Breadcrumbs, Link, Typography } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
-import { routeTitles } from '@routes/menuConfig';
+import { resolveRouteTitle, routeTitles } from '@routes/menuConfig';
 
 export function AppBreadcrumbs() {
   const location = useLocation();
@@ -16,6 +16,7 @@ export function AppBreadcrumbs() {
       path += `/${segment}`;
       const label =
         routeTitles[path] ??
+        resolveRouteTitle(path) ??
         (segment === 'detalhes' ? 'Detalhes' : segment.charAt(0).toUpperCase() + segment.slice(1));
       crumbs.push({ label, path });
     });

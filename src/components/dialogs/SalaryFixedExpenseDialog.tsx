@@ -38,6 +38,11 @@ export function SalaryFixedExpenseDialog({
     [employee],
   );
 
+  const employeeOptions = useMemo(() => {
+    if (!employee || employees.some((e) => e.id === employee.id)) return employees;
+    return [employee, ...employees];
+  }, [employees, employee]);
+
   const handleClose = () => {
     setStep('offer');
     onClose();
@@ -63,7 +68,7 @@ export function SalaryFixedExpenseDialog({
       <DialogTitle>Despesa fixa de salário</DialogTitle>
       <FixedExpenseForm
         open
-        employees={employees}
+        employees={employeeOptions}
         defaultValues={formDefaults}
         saving={saving}
         onSubmit={onSubmit}

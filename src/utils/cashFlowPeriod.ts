@@ -5,6 +5,16 @@ export function toDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export const PERIOD_MIN_YEARS_BACK = 10;
+
+export function getMaxSelectableYear(): number {
+  return new Date().getFullYear();
+}
+
+export function getMinSelectableYear(): number {
+  return getMaxSelectableYear() - PERIOD_MIN_YEARS_BACK;
+}
+
 export function getCurrentMonthDateRange(): { start: string; end: string } {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -33,6 +43,33 @@ export function getMonthDateRange(year: number, month: number): { start: string;
     start: toDateInputValue(start),
     end: toDateInputValue(end),
   };
+}
+
+export function getYearDateRange(year: number): { start: string; end: string } {
+  return {
+    start: `${year}-01-01`,
+    end: `${year}-12-31`,
+  };
+}
+
+export function isFullYearDateRange(start: string, end: string): boolean {
+  const startDate = new Date(`${start}T12:00:00`);
+  const endDate = new Date(`${end}T12:00:00`);
+  return (
+    startDate.getFullYear() === endDate.getFullYear() &&
+    startDate.getMonth() === 0 &&
+    startDate.getDate() === 1 &&
+    endDate.getMonth() === 11 &&
+    endDate.getDate() === 31
+  );
+}
+
+export function getSelectedYearFromRange(
+  start: string | null,
+  end: string | null,
+): number | null {
+  if (!start || !end || !isFullYearDateRange(start, end)) return null;
+  return new Date(`${start}T12:00:00`).getFullYear();
 }
 
 export function getSelectedMonthFromRange(
@@ -72,6 +109,10 @@ export function formatCashFlowPeriodLabel(start: string | null, end: string | nu
   if (isFullMonthDateRange(start, end)) {
     const label = startDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  if (isFullYearDateRange(start, end)) {
+    return `Ano de ${startDate.getFullYear()}`;
   }
 
   return `${startDate.toLocaleDateString('pt-BR')} a ${endDate.toLocaleDateString('pt-BR')}`;

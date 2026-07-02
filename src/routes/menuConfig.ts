@@ -21,4 +21,17 @@ export const routeTitles: Record<string, string> = {
   '/funcionarios': 'Funcionários',
   '/perfil': 'Perfil da empresa',
   '/perfil/templates-email': 'Templates de e-mail',
+  '/perfil/templates-email/novo': 'Novo template',
 };
+
+export function resolveRouteTitle(pathname: string): string | undefined {
+  if (routeTitles[pathname]) return routeTitles[pathname];
+
+  const editMatch = pathname.match(/^\/perfil\/templates-email\/(\d+)\/editar$/);
+  if (editMatch) return 'Editar template';
+
+  const viewMatch = pathname.match(/^\/perfil\/templates-email\/(\d+)$/);
+  if (viewMatch) return 'Template';
+
+  return undefined;
+}

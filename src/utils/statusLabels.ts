@@ -36,6 +36,10 @@ export const cashFlowTypeLabels: Record<CashFlowType, string> = {
   SAIDA: 'Saída',
 };
 
+export function getCashFlowTypeColor(type: CashFlowType): 'success' | 'error' {
+  return type === 'ENTRADA' ? 'success' : 'error';
+}
+
 export const cashFlowSourceTypeLabels: Record<CashFlowSourceType, string> = {
   MANUAL: 'Manual',
   FIXED_EXPENSE: 'Despesa fixa',

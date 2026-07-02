@@ -2,7 +2,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
 import { AppBreadcrumbs } from '@components/layout/AppBreadcrumbs';
-import { routeTitles } from '@routes/menuConfig';
+import { resolveRouteTitle, routeTitles } from '@routes/menuConfig';
 import { logout } from '@store/slices/auth/authThunks';
 import { setMobileDrawerOpen } from '@store/slices/layout/layoutSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
@@ -16,6 +16,7 @@ export function Header() {
 
   const title =
     routeTitles[location.pathname] ??
+    resolveRouteTitle(location.pathname) ??
     (location.pathname.includes('/projetos/') ? 'Detalhes do Projeto' : 'Domidy CRM');
 
   return (
