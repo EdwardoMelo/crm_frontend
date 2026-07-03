@@ -12,11 +12,20 @@ import {
   Typography,
 } from '@mui/material';
 import { FormSelect, FormTextField } from '@components/forms/fields';
-import { budgetSchema, type BudgetFormData } from '@components/forms/schemas';
+import {
+  budgetSchema,
+  type BudgetFormData,
+  type BudgetScope,
+} from '@components/forms/schemas';
 import { formatFileSize, getFileIcon } from '@components/files/fileUtils';
-import type { BudgetFileResponse, BudgetResponse, ClientResponse } from '@app-types/response';
+import type {
+  BudgetFileResponse,
+  BudgetResponse,
+  ClientResponse,
+  LeadResponse,
+} from '@app-types/response';
 import { Controller, useForm } from 'react-hook-form';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 export interface BudgetFileAction {
   file?: File;
@@ -24,7 +33,9 @@ export interface BudgetFileAction {
 }
 
 interface BudgetFormProps {
+  scope: BudgetScope;
   clients: ClientResponse[];
+  leads: LeadResponse[];
   defaultValues?: Partial<BudgetResponse>;
   existingFile?: BudgetFileResponse | null;
   loading?: boolean;
@@ -41,7 +52,9 @@ const statusOptions = [
 ];
 
 export function BudgetForm({
+  scope,
   clients,
+  leads,
   defaultValues,
   existingFile,
   loading,
@@ -52,15 +65,29 @@ export function BudgetForm({
   const [budgetFile, setBudgetFile] = useState<File | null>(null);
   const [removeFile, setRemoveFile] = useState(false);
 
+  const scopedSchema = useMemo(
+    () =>
+      budgetSchema.superRefine((data, ctx) => {
+        if (scope === 'lead' && !data.leadId) {
+          ctx.addIssue({ code: 'custom', path: ['leadId'], message: 'Lead é obrigatório' });
+        }
+        if (scope === 'client' && !data.clienteId) {
+          ctx.addIssue({ code: 'custom', path: ['clienteId'], message: 'Cliente é obrigatório' });
+        }
+      }),
+    [scope],
+  );
+
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
   } = useForm<BudgetFormData>({
-    resolver: zodResolver(budgetSchema),
+    resolver: zodResolver(scopedSchema),
     defaultValues: {
       clienteId: defaultValues?.clienteId ?? undefined,
+      leadId: defaultValues?.leadId ?? undefined,
       titulo: defaultValues?.titulo ?? '',
       descricao: defaultValues?.descricao ?? '',
       valor: defaultValues?.valor ?? undefined,
@@ -68,6 +95,14 @@ export function BudgetForm({
       dataValidade: defaultValues?.dataValidade?.slice(0, 10) ?? '',
     },
   });
+
+  const activeLeads = useMemo(
+    () =>
+      leads.filter(
+        (lead) => lead.status !== 'CONVERTIDO' || lead.id === defaultValues?.leadId,
+      ),
+    [leads, defaultValues?.leadId],
+  );
 
   const displayedFile =
     !removeFile && !budgetFile && existingFile
@@ -98,20 +133,37 @@ export function BudgetForm({
       <DialogContent sx={{ pt: 1 }}>
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Controller
-              name="clienteId"
-              control={control}
-              render={({ field }) => (
-                <FormSelect
-                  label="Cliente"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={clients.map((c) => ({ value: c.id, label: c.nome }))}
-                  error={!!errors.clienteId}
-                  helperText={errors.clienteId?.message}
-                />
-              )}
-            />
+            {scope === 'client' ? (
+              <Controller
+                name="clienteId"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    label="Cliente"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={clients.map((c) => ({ value: c.id, label: c.nome }))}
+                    error={!!errors.clienteId}
+                    helperText={errors.clienteId?.message}
+                  />
+                )}
+              />
+            ) : (
+              <Controller
+                name="leadId"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    label="Lead"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={activeLeads.map((l) => ({ value: l.id, label: l.nome }))}
+                    error={!!errors.leadId}
+                    helperText={errors.leadId?.message}
+                  />
+                )}
+              />
+            )}
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormTextField

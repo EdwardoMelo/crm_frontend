@@ -8,6 +8,7 @@ import { FixedExpensesPage } from '@pages/CashFlow/FixedExpensesPage';
 import { FixedIncomesPage } from '@pages/CashFlow/FixedIncomesPage';
 import { InstallmentsPage } from '@pages/CashFlow/InstallmentsPage';
 import { ClientsPage } from '@pages/Clients/ClientsPage';
+import { LeadsPage } from '@pages/Leads/LeadsPage';
 import { DashboardPage } from '@pages/Dashboard/DashboardPage';
 import { EmployeesPage } from '@pages/Employees/EmployeesPage';
 import { LandingPage } from '@pages/Landing/LandingPage';
@@ -78,6 +79,7 @@ export function AppRoutes() {
           }
         >
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="leads" element={<LeadsPage />} />
           <Route path="clientes" element={<ClientsPage />} />
           <Route path="orcamentos" element={<BudgetsPage />} />
           <Route path="projetos" element={<ProjectsPage />} />

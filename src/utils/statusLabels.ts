@@ -5,6 +5,7 @@ import type {
   CashFlowType,
   FixedItemLifecycleStatus,
   InstallmentPlanStatus,
+  LeadStatus,
   ProjectStatus,
 } from '@app-types/enums';
 
@@ -15,6 +16,14 @@ export const budgetStatusLabels: Record<BudgetStatus, string> = {
   REPROVADO: 'Reprovado',
   CANCELADO: 'Cancelado',
   CONVERTIDO: 'Convertido',
+};
+
+export const leadStatusLabels: Record<LeadStatus, string> = {
+  NOVO: 'Novo',
+  EM_CONTATO: 'Em contato',
+  QUALIFICADO: 'Qualificado',
+  CONVERTIDO: 'Convertido',
+  PERDIDO: 'Perdido',
 };
 
 export const projectStatusLabels: Record<ProjectStatus, string> = {
@@ -80,10 +89,10 @@ export const tipoContratacaoLabels: Record<string, string> = {
 export function getStatusColor(
   status: string,
 ): 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' {
-  const success = ['APROVADO', 'CONCLUIDO', 'PAGO', 'CONVERTIDO'];
-  const warning = ['ENVIADO', 'PENDENTE', 'EM_ANDAMENTO', 'PAUSADO', 'PLANEJADO'];
-  const error = ['REPROVADO', 'CANCELADO'];
-  const info = ['RASCUNHO'];
+  const success = ['APROVADO', 'CONCLUIDO', 'PAGO', 'CONVERTIDO', 'QUALIFICADO'];
+  const warning = ['ENVIADO', 'PENDENTE', 'EM_ANDAMENTO', 'PAUSADO', 'PLANEJADO', 'EM_CONTATO'];
+  const error = ['REPROVADO', 'CANCELADO', 'PERDIDO'];
+  const info = ['RASCUNHO', 'NOVO'];
 
   if (success.includes(status)) return 'success';
   if (warning.includes(status)) return 'warning';

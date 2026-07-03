@@ -15,6 +15,13 @@ export type ProjectStatus =
   | 'CONCLUIDO'
   | 'CANCELADO';
 
+export type LeadStatus =
+  | 'NOVO'
+  | 'EM_CONTATO'
+  | 'QUALIFICADO'
+  | 'CONVERTIDO'
+  | 'PERDIDO';
+
 export type CashFlowType = 'ENTRADA' | 'SAIDA';
 
 export type CashFlowStatus = 'PENDENTE' | 'PAGO' | 'CANCELADO';

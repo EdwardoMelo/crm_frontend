@@ -31,6 +31,27 @@ export interface CreateClientRequest {
 
 export type UpdateClientRequest = Partial<CreateClientRequest>;
 
+export interface CreateLeadRequest {
+  nome: string;
+  email?: string;
+  telefone?: string;
+  empresa?: string;
+  origem?: string;
+  observacoes?: string;
+  status?: import('../enums').LeadStatus;
+}
+
+export type UpdateLeadRequest = Partial<CreateLeadRequest>;
+
+export interface ConvertLeadRequest {
+  nome: string;
+  email: string;
+  telefone?: string;
+  empresa?: string;
+  documento?: string;
+  observacoes?: string;
+}
+
 export interface CreateEmployeeRequest {
   nome: string;
   email: string;
@@ -44,7 +65,8 @@ export interface CreateEmployeeRequest {
 export type UpdateEmployeeRequest = Partial<CreateEmployeeRequest>;
 
 export interface CreateBudgetRequest {
-  clienteId: number;
+  clienteId?: number;
+  leadId?: number;
   titulo: string;
   descricao?: string;
   valor: number;
@@ -78,6 +100,7 @@ export interface CreateCashFlowRequest {
   projectId?: number;
   clientId?: number;
   employeeId?: number;
+  budgetId?: number;
 }
 
 export type UpdateCashFlowRequest = Partial<CreateCashFlowRequest>;

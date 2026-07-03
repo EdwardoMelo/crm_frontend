@@ -18,6 +18,18 @@ export const clientSchema = z.object({
 
 export type ClientFormData = z.infer<typeof clientSchema>;
 
+export const leadSchema = z.object({
+  nome: z.string().min(1, 'Nome é obrigatório'),
+  email: z.string().email('E-mail inválido').optional().or(z.literal('')),
+  telefone: z.string().optional(),
+  empresa: z.string().optional(),
+  origem: z.string().optional(),
+  observacoes: z.string().optional(),
+  status: z.enum(['NOVO', 'EM_CONTATO', 'QUALIFICADO', 'CONVERTIDO', 'PERDIDO']).optional(),
+});
+
+export type LeadFormData = z.infer<typeof leadSchema>;
+
 export const employeeSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
   email: z.string().min(1, 'E-mail é obrigatório').email('E-mail inválido'),
@@ -33,7 +45,8 @@ export const employeeSchema = z.object({
 export type EmployeeFormData = z.infer<typeof employeeSchema>;
 
 export const budgetSchema = z.object({
-  clienteId: z.number().min(1, 'Cliente é obrigatório'),
+  clienteId: z.number().optional(),
+  leadId: z.number().optional(),
   titulo: z.string().min(1, 'Título é obrigatório'),
   descricao: z.string().optional(),
   valor: z.number().min(0.01, 'Valor é obrigatório'),
@@ -44,6 +57,8 @@ export const budgetSchema = z.object({
 });
 
 export type BudgetFormData = z.infer<typeof budgetSchema>;
+
+export type BudgetScope = 'client' | 'lead';
 
 export const projectSchema = z.object({
   clienteId: z.number().min(1, 'Cliente é obrigatório'),
@@ -69,6 +84,7 @@ export const cashFlowSchema = z.object({
   projectId: z.number().optional(),
   clientId: z.number().optional(),
   employeeId: z.number().optional(),
+  budgetId: z.number().optional(),
 });
 
 export type CashFlowFormData = z.infer<typeof cashFlowSchema>;

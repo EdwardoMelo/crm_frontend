@@ -17,7 +17,10 @@ export function BudgetDetailContent({ budget, clientName, arquivo }: BudgetDetai
     <>
       <DetailSection title="Proposta">
         <DetailField label="Título" value={budget.titulo} fullWidth />
-        <DetailField label="Cliente" value={clientName ?? `#${budget.clienteId}`} />
+        <DetailField
+          label="Cliente / Lead"
+          value={clientName ?? (budget.clienteId ? `#${budget.clienteId}` : '—')}
+        />
         <DetailField label="Valor" value={formatCurrency(budget.valor)} />
         <DetailField
           label="Status"

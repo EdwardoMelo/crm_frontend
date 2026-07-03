@@ -2,16 +2,20 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import EmailIcon from '@mui/icons-material/Email';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { Button, Dialog, DialogTitle, IconButton, Stack } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { BudgetForm, type BudgetFileAction } from '@components/forms/BudgetForm';
-import type { BudgetFormData } from '@components/forms/schemas';
+import type { BudgetFormData, BudgetScope, ClientFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
 import { StatusChip } from '@components/common/StatusChip';
 import { ConfirmDialog } from '@components/dialogs/ConfirmDialog';
+import { BudgetScopeDialog } from '@components/dialogs/BudgetScopeDialog';
 import { BudgetSendEmailDialog } from '@components/dialogs/BudgetSendEmailDialog';
 import { ConversionCashFlowDialog } from '@components/dialogs/ConversionCashFlowDialog';
+import { LeadConversionDialog, type LeadConversionSource } from '@components/dialogs/LeadConversionDialog';
+import { OptionalActionDialog } from '@components/dialogs/OptionalActionDialog';
 import { RecordDetailDialog } from '@components/dialogs/RecordDetailDialog';
 import { BudgetDetailContent } from '@components/dialogs/details/BudgetDetailContent';
 import type { CashFlowFormData } from '@components/forms/schemas';
@@ -26,9 +30,15 @@ import {
 } from '@store/slices/budget/budgetThunks';
 import { createCashFlow } from '@store/slices/cashflow/cashFlowThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
+import { convertLeadToClient, fetchLeads } from '@store/slices/lead/leadThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
-import type { BudgetFileResponse, BudgetResponse, ProjectResponse } from '@app-types/response';
+import type {
+  BudgetFileResponse,
+  BudgetLeadSummaryResponse,
+  BudgetResponse,
+  ProjectResponse,
+} from '@app-types/response';
 import { BudgetService } from '@services/BudgetService';
 import { CashFlowService } from '@services/CashFlowService';
 import { getErrorMessage } from '@utils/index';
@@ -39,12 +49,24 @@ import { budgetServerSort } from '@config/entityServerSort';
 import { useServerTableSort } from '@hooks/useServerTableSort';
 import { useEffect, useMemo, useState } from 'react';
 
+function leadToConversionSource(lead: BudgetLeadSummaryResponse): LeadConversionSource {
+  return {
+    nome: lead.nome,
+    email: lead.email,
+    telefone: lead.telefone,
+    empresa: lead.empresa,
+  };
+}
+
 export function BudgetsPage() {
   const dispatch = useAppDispatch();
   const { items, loading, saving } = useAppSelector((state) => state.budget);
   const { saving: cashFlowSaving } = useAppSelector((state) => state.cashflow);
   const { items: clients } = useAppSelector((state) => state.client);
+  const { items: leads, saving: leadSaving } = useAppSelector((state) => state.lead);
   const [formOpen, setFormOpen] = useState(false);
+  const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
+  const [formScope, setFormScope] = useState<BudgetScope>('client');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [conversionCashFlowOpen, setConversionCashFlowOpen] = useState(false);
@@ -56,7 +78,24 @@ export function BudgetsPage() {
   const [emailBudget, setEmailBudget] = useState<BudgetResponse | null>(null);
   const [detailFile, setDetailFile] = useState<BudgetFileResponse | null>(null);
   const [formFile, setFormFile] = useState<BudgetFileResponse | null>(null);
+  const [leadConvertOpen, setLeadConvertOpen] = useState(false);
+  const [convertLeadId, setConvertLeadId] = useState<number | null>(null);
+  const [convertSource, setConvertSource] = useState<LeadConversionSource | null>(null);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestLead, setSuggestLead] = useState<BudgetLeadSummaryResponse | null>(null);
   const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(budgetServerSort);
+
+  const openLeadConversion = (lead: BudgetLeadSummaryResponse) => {
+    setConvertLeadId(lead.id);
+    setConvertSource(leadToConversionSource(lead));
+    setLeadConvertOpen(true);
+  };
+
+  const openBudgetForm = (budget: BudgetResponse) => {
+    setSelected(budget);
+    setFormScope(budget.leadId ? 'lead' : 'client');
+    setFormOpen(true);
+  };
 
   const canSendEmail = (status: BudgetResponse['status']) =>
     status !== 'CANCELADO' && status !== 'REPROVADO' && status !== 'CONVERTIDO';
@@ -69,6 +108,7 @@ export function BudgetsPage() {
   useEffect(() => {
     void dispatch(fetchBudgets(sortParams));
     void dispatch(fetchClients());
+    void dispatch(fetchLeads());
   }, [dispatch, sortParams]);
 
   useEffect(() => {
@@ -100,10 +140,16 @@ export function BudgetsPage() {
     { field: 'titulo', headerName: 'Título', flex: 1, minWidth: 160 },
     {
       field: 'clienteId',
-      headerName: 'Cliente',
+      headerName: 'Cliente / Lead',
       flex: 1,
-      minWidth: 140,
-      valueGetter: (_, row) => clientMap.get(row.clienteId) ?? '—',
+      minWidth: 160,
+      sortable: false,
+      valueGetter: (_, row) =>
+        row.lead
+          ? `${row.lead.nome} (Lead)`
+          : row.clienteId
+            ? (clientMap.get(row.clienteId) ?? '—')
+            : '—',
     },
     {
       field: 'valor',
@@ -131,12 +177,12 @@ export function BudgetsPage() {
     {
       field: 'actions',
       headerName: 'Ações',
-      width: 200,
+      width: 240,
       sortable: false,
       filterable: false,
       renderCell: ({ row }) => (
         <Stack direction="row" spacing={0.5} className="row-actions-cell">
-          <IconButton size="small" onClick={stopRowClick(() => { setSelected(row); setFormOpen(true); })}>
+          <IconButton size="small" onClick={stopRowClick(() => openBudgetForm(row))}>
             <EditIcon fontSize="small" />
           </IconButton>
           {canSendEmail(row.status) && (
@@ -147,6 +193,16 @@ export function BudgetsPage() {
               onClick={stopRowClick(() => openEmailDialog(row))}
             >
               <EmailIcon fontSize="small" />
+            </IconButton>
+          )}
+          {row.lead && row.lead.status !== 'CONVERTIDO' && (
+            <IconButton
+              size="small"
+              color="secondary"
+              title="Converter lead em cliente"
+              onClick={stopRowClick(() => openLeadConversion(row.lead!))}
+            >
+              <PersonAddIcon fontSize="small" />
             </IconButton>
           )}
           {row.status !== 'CONVERTIDO' && (
@@ -202,6 +258,33 @@ export function BudgetsPage() {
     setFormOpen(false);
     setSelected(null);
     setFormFile(null);
+    void dispatch(fetchBudgets(sortParams));
+
+    const savedBudget = result.payload as BudgetResponse;
+    if (
+      savedBudget.status === 'APROVADO' &&
+      savedBudget.lead &&
+      savedBudget.lead.status !== 'CONVERTIDO'
+    ) {
+      setSuggestLead(savedBudget.lead);
+      setSuggestOpen(true);
+    }
+  };
+
+  const handleLeadConvertSubmit = async (data: ClientFormData) => {
+    if (convertLeadId == null) return;
+    const result = await dispatch(convertLeadToClient({ id: convertLeadId, data }));
+    if (convertLeadToClient.fulfilled.match(result)) {
+      dispatch(showNotification({ message: 'Lead convertido em cliente', severity: 'success' }));
+      setLeadConvertOpen(false);
+      setConvertLeadId(null);
+      setConvertSource(null);
+      void dispatch(fetchBudgets(sortParams));
+      void dispatch(fetchClients());
+      void dispatch(fetchLeads());
+    } else {
+      dispatch(showNotification({ message: result.payload as string, severity: 'error' }));
+    }
   };
 
   const handleDelete = async () => {
@@ -273,7 +356,7 @@ export function BudgetsPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => { setSelected(null); setFormOpen(true); }}
+            onClick={() => { setSelected(null); setScopeDialogOpen(true); }}
           >
             Novo orçamento
           </Button>
@@ -301,7 +384,15 @@ export function BudgetsPage() {
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
         title={detailItem?.titulo ?? ''}
-        subtitle={detailItem ? clientMap.get(detailItem.clienteId) : undefined}
+        subtitle={
+          detailItem
+            ? detailItem.lead
+              ? `${detailItem.lead.nome} (Lead)`
+              : detailItem.clienteId
+                ? clientMap.get(detailItem.clienteId)
+                : undefined
+            : undefined
+        }
         badge={
           detailItem ? (
             <StatusChip
@@ -330,9 +421,8 @@ export function BudgetsPage() {
               startIcon={<EditIcon />}
               onClick={() => {
                 if (detailItem) {
-                  setSelected(detailItem);
                   setDetailOpen(false);
-                  setFormOpen(true);
+                  openBudgetForm(detailItem);
                 }
               }}
             >
@@ -344,17 +434,37 @@ export function BudgetsPage() {
         {detailItem && (
           <BudgetDetailContent
             budget={detailItem}
-            clientName={clientMap.get(detailItem.clienteId)}
+            clientName={
+              detailItem.lead
+                ? `${detailItem.lead.nome} (Lead)`
+                : detailItem.clienteId
+                  ? clientMap.get(detailItem.clienteId)
+                  : undefined
+            }
             arquivo={detailFile}
           />
         )}
       </RecordDetailDialog>
 
+      <BudgetScopeDialog
+        open={scopeDialogOpen}
+        onSelect={(scope) => {
+          setFormScope(scope);
+          setScopeDialogOpen(false);
+          setFormOpen(true);
+        }}
+        onClose={() => setScopeDialogOpen(false)}
+      />
+
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>{selected ? 'Editar orçamento' : 'Novo orçamento'}</DialogTitle>
+        <DialogTitle>
+          {selected ? 'Editar orçamento' : formScope === 'lead' ? 'Novo orçamento (lead)' : 'Novo orçamento'}
+        </DialogTitle>
         <BudgetForm
-          key={selected?.id ?? 'new'}
+          key={selected?.id ?? `new-${formScope}`}
+          scope={formScope}
           clients={clients}
+          leads={leads}
           defaultValues={selected ?? undefined}
           existingFile={formFile}
           loading={saving}
@@ -365,6 +475,34 @@ export function BudgetsPage() {
           }}
         />
       </Dialog>
+
+      <LeadConversionDialog
+        open={leadConvertOpen}
+        lead={convertSource}
+        saving={leadSaving}
+        onSubmit={handleLeadConvertSubmit}
+        onClose={() => {
+          setLeadConvertOpen(false);
+          setConvertLeadId(null);
+          setConvertSource(null);
+        }}
+      />
+
+      <OptionalActionDialog
+        open={suggestOpen}
+        title="Converter lead em cliente"
+        message={`O orçamento foi aprovado. Deseja converter o lead "${suggestLead?.nome ?? ''}" em cliente agora?`}
+        confirmLabel="Sim, converter"
+        onConfirm={() => {
+          setSuggestOpen(false);
+          if (suggestLead) openLeadConversion(suggestLead);
+          setSuggestLead(null);
+        }}
+        onCancel={() => {
+          setSuggestOpen(false);
+          setSuggestLead(null);
+        }}
+      />
 
       <ConfirmDialog
         open={deleteOpen}

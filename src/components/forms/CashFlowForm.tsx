@@ -20,6 +20,7 @@ import {
 import { cashFlowSchema, type CashFlowFormData } from '@components/forms/schemas';
 import { formatFileSize, getFileIcon } from '@components/files/fileUtils';
 import type {
+  BudgetResponse,
   CashFlowNotaFiscalResponse,
   CashFlowResponse,
   ClientResponse,
@@ -45,6 +46,7 @@ interface CashFlowFormProps {
   clients: ClientResponse[];
   projects: ProjectResponse[];
   employees: EmployeeResponse[];
+  budgets?: BudgetResponse[];
   defaultValues?: Partial<CashFlowResponse>;
   loading?: boolean;
   onSubmit: (data: CashFlowFormData, invoice?: CashFlowInvoiceAction) => void;
@@ -66,6 +68,7 @@ export function CashFlowForm({
   clients,
   projects,
   employees,
+  budgets = [],
   defaultValues,
   loading,
   onSubmit,
@@ -101,6 +104,7 @@ export function CashFlowForm({
       projectId: defaultValues?.projectId ?? undefined,
       clientId: defaultValues?.clientId ?? undefined,
       employeeId: defaultValues?.employeeId ?? undefined,
+      budgetId: defaultValues?.budgetId ?? undefined,
     },
   });
 
@@ -333,6 +337,23 @@ export function CashFlowForm({
               )}
             />
           </Grid>
+          {budgets.length > 0 && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="budgetId"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    label="Orçamento"
+                    value={field.value}
+                    onChange={field.onChange}
+                    emptyOption="Nenhum"
+                    options={budgets.map((b) => ({ value: b.id, label: b.titulo }))}
+                  />
+                )}
+              />
+            </Grid>
+          )}
         </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>

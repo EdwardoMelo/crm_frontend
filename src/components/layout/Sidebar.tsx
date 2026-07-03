@@ -5,6 +5,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import PeopleIcon from '@mui/icons-material/People';
 import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
 import WorkIcon from '@mui/icons-material/Work';
@@ -29,6 +30,7 @@ const SIDEBAR_COLLAPSED_WIDTH = 72;
 
 const iconMap = {
   Dashboard: DashboardIcon,
+  FilterAlt: FilterAltIcon,
   People: PeopleIcon,
   RequestQuote: RequestQuoteIcon,
   Work: WorkIcon,

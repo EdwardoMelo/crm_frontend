@@ -6,6 +6,7 @@ import fixedExpenseReducer from './slices/fixedExpense/fixedExpenseSlice';
 import fixedIncomeReducer from './slices/fixedIncome/fixedIncomeSlice';
 import installmentReducer from './slices/installment/installmentSlice';
 import clientReducer from './slices/client/clientSlice';
+import leadReducer from './slices/lead/leadSlice';
 import dashboardReducer from './slices/dashboard/dashboardSlice';
 import employeeReducer from './slices/employee/employeeSlice';
 import impersonationReducer from './slices/impersonation/impersonationSlice';
@@ -18,6 +19,7 @@ export const store = configureStore({
     auth: authReducer,
     impersonation: impersonationReducer,
     client: clientReducer,
+    lead: leadReducer,
     employee: employeeReducer,
     budget: budgetReducer,
     project: projectReducer,

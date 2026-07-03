@@ -40,6 +40,7 @@ import {
   fetchCashFlows,
   updateCashFlow,
 } from '@store/slices/cashflow/cashFlowThunks';
+import { fetchBudgets } from '@store/slices/budget/budgetThunks';
 import { fetchClients } from '@store/slices/client/clientThunks';
 import { fetchEmployees } from '@store/slices/employee/employeeThunks';
 import { fetchProjects } from '@store/slices/project/projectThunks';
@@ -74,6 +75,7 @@ export function CashFlowPage() {
   const { items: clients } = useAppSelector((state) => state.client);
   const { items: projects } = useAppSelector((state) => state.project);
   const { items: employees } = useAppSelector((state) => state.employee);
+  const { items: budgets } = useAppSelector((state) => state.budget);
 
   const {
     tipo: tipoFilter,
@@ -170,6 +172,7 @@ export function CashFlowPage() {
     void dispatch(fetchClients());
     void dispatch(fetchProjects());
     void dispatch(fetchEmployees());
+    void dispatch(fetchBudgets());
   }, [dispatch]);
 
   const clientMap = useMemo(() => new Map(clients.map((c) => [c.id, c.nome])), [clients]);
@@ -250,6 +253,7 @@ export function CashFlowPage() {
       projectId: data.projectId ? Number(data.projectId) : undefined,
       clientId: data.clientId ? Number(data.clientId) : undefined,
       employeeId: data.employeeId ? Number(data.employeeId) : undefined,
+      budgetId: data.budgetId ? Number(data.budgetId) : undefined,
       dataPagamento: data.dataPagamento || undefined,
     };
     const result = selected
@@ -552,6 +556,7 @@ export function CashFlowPage() {
           clients={clients}
           projects={projects}
           employees={employees}
+          budgets={budgets}
           defaultValues={selected ?? undefined}
           loading={saving}
           onSubmit={handleSubmit}

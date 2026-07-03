@@ -26,6 +26,18 @@ export const clientServerSort = createEntityServerSort({
   },
 });
 
+export const leadServerSort = createEntityServerSort({
+  defaultSortBy: 'createdAt',
+  defaultSortOrder: 'desc',
+  gridToApi: {
+    nome: 'nome',
+    email: 'email',
+    empresa: 'empresa',
+    status: 'status',
+    createdAt: 'createdAt',
+  },
+});
+
 export const employeeServerSort = createEntityServerSort({
   defaultSortBy: 'createdAt',
   defaultSortOrder: 'desc',

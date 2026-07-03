@@ -2,6 +2,7 @@ import type {
   BudgetStatus,
   CashFlowStatus,
   CashFlowType,
+  LeadStatus,
   ProjectStatus,
   TipoContratacao,
 } from '../enums';
@@ -21,6 +22,20 @@ export interface ClientResponse {
   updatedAt: string;
 }
 
+export interface LeadResponse {
+  id: number;
+  nome: string;
+  email: string | null;
+  telefone: string | null;
+  empresa: string | null;
+  origem: string | null;
+  observacoes: string | null;
+  status: LeadStatus;
+  convertedClientId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface EmployeeResponse {
   id: number;
   nome: string;
@@ -34,9 +49,21 @@ export interface EmployeeResponse {
   updatedAt: string;
 }
 
+export interface BudgetLeadSummaryResponse {
+  id: number;
+  nome: string;
+  email: string | null;
+  telefone: string | null;
+  empresa: string | null;
+  status: LeadStatus;
+  convertedClientId: number | null;
+}
+
 export interface BudgetResponse {
   id: number;
-  clienteId: number;
+  clienteId: number | null;
+  leadId: number | null;
+  lead: BudgetLeadSummaryResponse | null;
   titulo: string;
   descricao: string | null;
   valor: number;
@@ -88,6 +115,7 @@ export interface CashFlowResponse {
   projectId: number | null;
   clientId: number | null;
   employeeId: number | null;
+  budgetId: number | null;
   sourceType: import('../enums').CashFlowSourceType;
   fixedExpenseId: number | null;
   fixedIncomeId: number | null;
