@@ -3,6 +3,7 @@ import {
   DataGrid,
   type DataGridProps,
   type GridColDef,
+  type GridRowSelectionModel,
   type GridSortDirection,
   type GridSortModel,
 } from '@mui/x-data-grid';
@@ -22,6 +23,9 @@ interface VirtualizedTableProps<T extends { id: number }> {
   sortingMode?: 'client' | 'server';
   sortModel?: GridSortModel;
   onSortModelChange?: (model: GridSortModel) => void;
+  checkboxSelection?: boolean;
+  rowSelectionModel?: GridRowSelectionModel;
+  onRowSelectionModelChange?: (model: GridRowSelectionModel) => void;
 }
 
 const SERVER_SORTING_ORDER: GridSortDirection[] = ['desc', 'asc'];
@@ -53,6 +57,9 @@ export function VirtualizedTable<T extends { id: number }>({
   sortingMode = 'client',
   sortModel,
   onSortModelChange,
+  checkboxSelection = false,
+  rowSelectionModel,
+  onRowSelectionModelChange,
 }: VirtualizedTableProps<T>) {
   const isServerSorting = sortingMode === 'server';
 
@@ -77,6 +84,10 @@ export function VirtualizedTable<T extends { id: number }>({
         columns={gridColumns}
         loading={loading}
         disableRowSelectionOnClick
+        checkboxSelection={checkboxSelection}
+        rowSelectionModel={rowSelectionModel}
+        onRowSelectionModelChange={onRowSelectionModelChange}
+        keepNonExistentRowsSelected={checkboxSelection}
         pageSizeOptions={[10, 25, 50, 100]}
         sortingMode={sortingMode}
         sortModel={sortModel}

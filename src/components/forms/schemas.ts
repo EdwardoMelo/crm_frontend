@@ -61,7 +61,7 @@ export type BudgetFormData = z.infer<typeof budgetSchema>;
 export type BudgetScope = 'client' | 'lead';
 
 export const projectSchema = z.object({
-  clienteId: z.number().min(1, 'Cliente é obrigatório'),
+  clienteId: z.number().optional(),
   budgetId: z.number().optional(),
   titulo: z.string().min(1, 'Título é obrigatório'),
   descricao: z.string().optional(),

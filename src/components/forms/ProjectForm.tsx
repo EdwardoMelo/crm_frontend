@@ -51,9 +51,10 @@ export function ProjectForm({ clients, defaultValues, loading, onSubmit, onCance
               control={control}
               render={({ field }) => (
                 <FormSelect
-                  label="Cliente"
+                  label="Cliente (opcional)"
                   value={field.value}
                   onChange={field.onChange}
+                  emptyOption="Sem cliente"
                   options={clients.map((c) => ({ value: c.id, label: c.nome }))}
                   error={!!errors.clienteId}
                   helperText={errors.clienteId?.message}

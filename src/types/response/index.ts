@@ -75,7 +75,7 @@ export interface BudgetResponse {
 
 export interface ProjectResponse {
   id: number;
-  clienteId: number;
+  clienteId: number | null;
   budgetId: number | null;
   titulo: string;
   descricao: string | null;
@@ -387,4 +387,52 @@ export interface SuggestEmailTemplateResponse {
   assunto: string;
   corpo: string;
   variaveis: string[];
+}
+
+export type CampaignRecipientType = 'CLIENT' | 'LEAD';
+
+export type EmailCampaignStatus =
+  | 'PROCESSANDO'
+  | 'CONCLUIDA'
+  | 'CONCLUIDA_COM_FALHAS'
+  | 'FALHA';
+
+export type QueuedEmailStatus = 'PENDENTE' | 'PROCESSANDO' | 'ENVIADO' | 'FALHA';
+
+export interface EmailCampaignResponse {
+  id: number;
+  templateId: number | null;
+  assunto: string;
+  corpo: string;
+  anexoNome: string | null;
+  status: EmailCampaignStatus;
+  totalDestinatarios: number;
+  totalEnviados: number;
+  totalFalhados: number;
+  totalIgnorados: number;
+  totalPendentes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QueuedEmailItemResponse {
+  id: number;
+  recipientType: CampaignRecipientType;
+  recipientId: number;
+  destinatario: string;
+  status: QueuedEmailStatus;
+  erro: string | null;
+  tentativas: number;
+  dataEnvio: string | null;
+}
+
+export interface EmailCampaignDetailResponse extends EmailCampaignResponse {
+  destinatarios: QueuedEmailItemResponse[];
+}
+
+export interface CreateEmailCampaignResultResponse {
+  campaignId: number;
+  totalDestinatarios: number;
+  totalIgnorados: number;
+  status: EmailCampaignStatus;
 }

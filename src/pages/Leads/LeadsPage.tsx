@@ -1,9 +1,12 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import EmailIcon from '@mui/icons-material/Email';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { Button, Dialog, DialogTitle, IconButton, Stack } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { CampaignDialog } from '@components/dialogs/CampaignDialog';
+import { CampaignProgressDialog } from '@components/dialogs/CampaignProgressDialog';
 import { LeadForm } from '@components/forms/LeadForm';
 import type { ClientFormData, LeadFormData } from '@components/forms/schemas';
 import { PageHeader } from '@components/common/PageHeader';
@@ -24,12 +27,12 @@ import { fetchClients } from '@store/slices/client/clientThunks';
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { LeadResponse } from '@app-types/response';
-import { openRowDetail, stopRowClick } from '@utils/dataGrid';
+import { EMPTY_ROW_SELECTION, openRowDetail, resolveSelectedIds, stopRowClick } from '@utils/dataGrid';
 import { formatDate } from '@utils/index';
 import { leadStatusLabels } from '@utils/statusLabels';
 import { leadServerSort } from '@config/entityServerSort';
 import { useServerTableSort } from '@hooks/useServerTableSort';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export function LeadsPage() {
   const dispatch = useAppDispatch();
@@ -40,7 +43,15 @@ export function LeadsPage() {
   const [convertOpen, setConvertOpen] = useState(false);
   const [selected, setSelected] = useState<LeadResponse | null>(null);
   const [detailItem, setDetailItem] = useState<LeadResponse | null>(null);
+  const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(EMPTY_ROW_SELECTION);
+  const [campaignOpen, setCampaignOpen] = useState(false);
+  const [progressCampaignId, setProgressCampaignId] = useState<number | null>(null);
   const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(leadServerSort);
+
+  const selectedIds = useMemo(
+    () => resolveSelectedIds(selectionModel, items.map((item) => item.id)),
+    [selectionModel, items],
+  );
 
   useEffect(() => {
     void dispatch(fetchLeads(sortParams));
@@ -149,13 +160,24 @@ export function LeadsPage() {
         title="Leads"
         subtitle="Cadastre potenciais clientes e converta-os quando estiverem prontos"
         actionButton={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => { setSelected(null); setFormOpen(true); }}
-          >
-            Novo lead
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<EmailIcon />}
+              disabled={selectedIds.length === 0}
+              onClick={() => setCampaignOpen(true)}
+            >
+              Campanha de e-mails
+              {selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => { setSelected(null); setFormOpen(true); }}
+            >
+              Novo lead
+            </Button>
+          </Stack>
         }
       />
 
@@ -166,6 +188,9 @@ export function LeadsPage() {
         sortingMode="server"
         sortModel={sortModel}
         onSortModelChange={handleSortModelChange}
+        checkboxSelection
+        rowSelectionModel={selectionModel}
+        onRowSelectionModelChange={setSelectionModel}
         emptyTitle="Nenhum lead cadastrado"
         emptyDescription="Comece adicionando seu primeiro lead."
         onRowClick={(params, event) =>
@@ -249,6 +274,27 @@ export function LeadsPage() {
         loading={saving}
         onConfirm={handleDelete}
         onCancel={() => setDeleteOpen(false)}
+      />
+
+      <CampaignDialog
+        open={campaignOpen}
+        recipientType="LEAD"
+        recipientIds={selectedIds}
+        onClose={() => setCampaignOpen(false)}
+        onStarted={(campaignId) => {
+          setCampaignOpen(false);
+          setSelectionModel(EMPTY_ROW_SELECTION);
+          setProgressCampaignId(campaignId);
+          dispatch(
+            showNotification({ message: 'Campanha iniciada. Acompanhe o envio.', severity: 'success' }),
+          );
+        }}
+      />
+
+      <CampaignProgressDialog
+        open={progressCampaignId !== null}
+        campaignId={progressCampaignId}
+        onClose={() => setProgressCampaignId(null)}
       />
     </>
   );

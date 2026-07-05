@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import EmailIcon from '@mui/icons-material/Email';
 import {
   Box,
   Button,
@@ -13,7 +14,9 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import { CampaignDialog } from '@components/dialogs/CampaignDialog';
+import { CampaignProgressDialog } from '@components/dialogs/CampaignProgressDialog';
 import { ClientSalesChart } from '@components/charts/ClientSalesChart';
 import { StatCard } from '@components/cards/StatCard';
 import { ClientForm } from '@components/forms/ClientForm';
@@ -33,7 +36,7 @@ import {
 import { showNotification } from '@store/slices/notification/notificationSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import type { ClientResponse } from '@app-types/response';
-import { openRowDetail, stopRowClick } from '@utils/dataGrid';
+import { EMPTY_ROW_SELECTION, openRowDetail, resolveSelectedIds, stopRowClick } from '@utils/dataGrid';
 import { formatCurrency, formatDate } from '@utils/index';
 import { clientServerSort } from '@config/entityServerSort';
 import { useServerTableSort } from '@hooks/useServerTableSort';
@@ -52,7 +55,15 @@ export function ClientsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<ClientResponse | null>(null);
   const [detailItem, setDetailItem] = useState<ClientResponse | null>(null);
+  const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(EMPTY_ROW_SELECTION);
+  const [campaignOpen, setCampaignOpen] = useState(false);
+  const [progressCampaignId, setProgressCampaignId] = useState<number | null>(null);
   const { sortModel, sortParams, handleSortModelChange } = useServerTableSort(clientServerSort);
+
+  const selectedIds = useMemo(
+    () => resolveSelectedIds(selectionModel, items.map((item) => item.id)),
+    [selectionModel, items],
+  );
 
   useEffect(() => {
     void dispatch(fetchClients(sortParams));
@@ -178,13 +189,24 @@ export function ClientsPage() {
         title="Clientes"
         subtitle="Acompanhe orçamentos enviados e vendas fechadas por cliente"
         actionButton={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => { setSelected(null); setFormOpen(true); }}
-          >
-            Novo cliente
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<EmailIcon />}
+              disabled={selectedIds.length === 0}
+              onClick={() => setCampaignOpen(true)}
+            >
+              Campanha de e-mails
+              {selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => { setSelected(null); setFormOpen(true); }}
+            >
+              Novo cliente
+            </Button>
+          </Stack>
         }
       />
 
@@ -238,6 +260,9 @@ export function ClientsPage() {
             sortingMode="server"
             sortModel={sortModel}
             onSortModelChange={handleSortModelChange}
+            checkboxSelection
+            rowSelectionModel={selectionModel}
+            onRowSelectionModelChange={setSelectionModel}
             emptyTitle="Nenhum cliente cadastrado"
             emptyDescription="Comece adicionando seu primeiro cliente."
             height={560}
@@ -296,6 +321,27 @@ export function ClientsPage() {
         loading={saving}
         onConfirm={handleDelete}
         onCancel={() => setDeleteOpen(false)}
+      />
+
+      <CampaignDialog
+        open={campaignOpen}
+        recipientType="CLIENT"
+        recipientIds={selectedIds}
+        onClose={() => setCampaignOpen(false)}
+        onStarted={(campaignId) => {
+          setCampaignOpen(false);
+          setSelectionModel(EMPTY_ROW_SELECTION);
+          setProgressCampaignId(campaignId);
+          dispatch(
+            showNotification({ message: 'Campanha iniciada. Acompanhe o envio.', severity: 'success' }),
+          );
+        }}
+      />
+
+      <CampaignProgressDialog
+        open={progressCampaignId !== null}
+        campaignId={progressCampaignId}
+        onClose={() => setProgressCampaignId(null)}
       />
     </>
   );

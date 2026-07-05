@@ -59,7 +59,8 @@ export function ProjectsPage() {
       headerName: 'Cliente',
       flex: 1,
       minWidth: 140,
-      valueGetter: (_, row) => clientMap.get(row.clienteId) ?? '—',
+      valueGetter: (_, row) =>
+        row.clienteId != null ? (clientMap.get(row.clienteId) ?? '—') : '—',
     },
     {
       field: 'valorTotal',
@@ -183,7 +184,9 @@ export function ProjectsPage() {
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
         title={detailItem?.titulo ?? ''}
-        subtitle={detailItem ? clientMap.get(detailItem.clienteId) : undefined}
+        subtitle={
+          detailItem?.clienteId != null ? clientMap.get(detailItem.clienteId) : undefined
+        }
         badge={
           detailItem ? (
             <StatusChip
@@ -221,7 +224,9 @@ export function ProjectsPage() {
         {detailItem && (
           <ProjectDetailContent
             project={detailItem}
-            clientName={clientMap.get(detailItem.clienteId)}
+            clientName={
+              detailItem.clienteId != null ? clientMap.get(detailItem.clienteId) : undefined
+            }
           />
         )}
       </RecordDetailDialog>

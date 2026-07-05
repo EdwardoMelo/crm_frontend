@@ -52,6 +52,14 @@ export interface ConvertLeadRequest {
   observacoes?: string;
 }
 
+export interface CreateEmailCampaignRequest {
+  recipientType: 'CLIENT' | 'LEAD';
+  recipientIds: number[];
+  assunto: string;
+  corpo: string;
+  templateId?: number;
+}
+
 export interface CreateEmployeeRequest {
   nome: string;
   email: string;
@@ -77,7 +85,7 @@ export interface CreateBudgetRequest {
 export type UpdateBudgetRequest = Partial<CreateBudgetRequest>;
 
 export interface CreateProjectRequest {
-  clienteId: number;
+  clienteId?: number;
   budgetId?: number;
   titulo: string;
   descricao?: string;

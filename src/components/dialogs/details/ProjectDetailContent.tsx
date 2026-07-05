@@ -17,7 +17,10 @@ export function ProjectDetailContent({ project, clientName }: ProjectDetailConte
     <>
       <DetailSection title="Projeto">
         <DetailField label="Título" value={project.titulo} fullWidth />
-        <DetailField label="Cliente" value={clientName ?? `#${project.clienteId}`} />
+        <DetailField
+          label="Cliente"
+          value={clientName ?? (project.clienteId != null ? `#${project.clienteId}` : 'Sem cliente')}
+        />
         <DetailField label="Valor total" value={formatCurrency(project.valorTotal)} />
         <DetailField
           label="Status"
